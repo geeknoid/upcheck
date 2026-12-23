@@ -4,8 +4,18 @@ expression: render_expansion(&out)
 ---
 impl Buf {
     const MAX: usize = 100;
+    ///
+    /// # Contracts
+    ///
+    /// This function maintains:
+    ///
+    /// - `self . len <= self . cap`
+    /// - `self . cap > 0`
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists contract check into the call site for optimizer elimination"
+    )]
     pub fn new(cap: usize) -> Self {
         let ret = ::upcheck::__private::__call_body(|| -> Self {
             { Self { len: 0, cap } }
@@ -14,20 +24,33 @@ impl Buf {
             let __upcheck_ret = &ret;
             ::core::assert!(
                 __upcheck_ret.len <= __upcheck_ret.cap,
-                "Invariant (exit) of `new` violated: __upcheck_ret . len <= __upcheck_ret . cap"
+                "Invariant (exit) of `new` violated: self . len <= self . cap"
             );
         }
         {
             let __upcheck_ret = &ret;
-            ::core::debug_assert!(
-                __upcheck_ret.cap > 0,
-                "Invariant (exit) of `new` violated: __upcheck_ret . cap > 0"
-            );
+            #[cfg(debug_assertions)]
+            {
+                ::core::debug_assert!(
+                    __upcheck_ret.cap > 0,
+                    "Invariant (exit) of `new` violated: self . cap > 0"
+                );
+            }
         }
         ret
     }
+    ///
+    /// # Contracts
+    ///
+    /// This function maintains:
+    ///
+    /// - `self . len <= self . cap`
+    /// - `self . cap > 0`
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists contract check into the call site for optimizer elimination"
+    )]
     pub fn try_new(cap: usize) -> Option<Self> {
         let ret = ::upcheck::__private::__call_body(|| -> Option<Self> {
             { Some(Self { len: 0, cap }) }
@@ -35,19 +58,32 @@ impl Buf {
         if let ::core::option::Option::Some(ref __upcheck_ret) = ret {
             ::core::assert!(
                 __upcheck_ret.len <= __upcheck_ret.cap,
-                "Invariant (exit) of `try_new` violated: __upcheck_ret . len <= __upcheck_ret . cap"
+                "Invariant (exit) of `try_new` violated: self . len <= self . cap"
             );
         }
         if let ::core::option::Option::Some(ref __upcheck_ret) = ret {
-            ::core::debug_assert!(
-                __upcheck_ret.cap > 0,
-                "Invariant (exit) of `try_new` violated: __upcheck_ret . cap > 0"
-            );
+            #[cfg(debug_assertions)]
+            {
+                ::core::debug_assert!(
+                    __upcheck_ret.cap > 0,
+                    "Invariant (exit) of `try_new` violated: self . cap > 0"
+                );
+            }
         }
         ret
     }
+    ///
+    /// # Contracts
+    ///
+    /// This function maintains:
+    ///
+    /// - `self . len <= self . cap`
+    /// - `self . cap > 0`
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists contract check into the call site for optimizer elimination"
+    )]
     pub fn try_res(cap: usize) -> Result<Self, ()> {
         let ret = ::upcheck::__private::__call_body(|| -> Result<Self, ()> {
             { Ok(Self { len: 0, cap }) }
@@ -55,14 +91,17 @@ impl Buf {
         if let ::core::result::Result::Ok(ref __upcheck_ret) = ret {
             ::core::assert!(
                 __upcheck_ret.len <= __upcheck_ret.cap,
-                "Invariant (exit) of `try_res` violated: __upcheck_ret . len <= __upcheck_ret . cap"
+                "Invariant (exit) of `try_res` violated: self . len <= self . cap"
             );
         }
         if let ::core::result::Result::Ok(ref __upcheck_ret) = ret {
-            ::core::debug_assert!(
-                __upcheck_ret.cap > 0,
-                "Invariant (exit) of `try_res` violated: __upcheck_ret . cap > 0"
-            );
+            #[cfg(debug_assertions)]
+            {
+                ::core::debug_assert!(
+                    __upcheck_ret.cap > 0,
+                    "Invariant (exit) of `try_res` violated: self . cap > 0"
+                );
+            }
         }
         ret
     }
@@ -72,29 +111,59 @@ impl Buf {
     pub fn helper() -> usize {
         Self::MAX
     }
+    ///
+    /// # Contracts
+    ///
+    /// This function maintains:
+    ///
+    /// - `self . len <= self . cap`
+    /// - `self . cap > 0`
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists contract check into the call site for optimizer elimination"
+    )]
     pub fn len(&self, _extra: usize) -> usize {
         ::core::assert!(
             self.len <= self.cap,
             "Invariant (entry) of `len` violated: self . len <= self . cap"
         );
-        ::core::debug_assert!(
-            self.cap > 0, "Invariant (entry) of `len` violated: self . cap > 0"
-        );
+        #[cfg(debug_assertions)]
+        {
+            ::core::debug_assert!(
+                self.cap > 0, "Invariant (entry) of `len` violated: self . cap > 0"
+            );
+        }
         ::upcheck::__private::__call_body(|| -> usize { { self.len } })
     }
+    ///
+    /// # Contracts
+    ///
+    /// This function requires:
+    ///
+    /// - `delta > 0`
+    ///
+    /// This function maintains:
+    ///
+    /// - `self . len <= self . cap`
+    /// - `self . cap > 0`
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists contract check into the call site for optimizer elimination"
+    )]
     pub fn grow(&mut self, delta: usize) {
         ::core::assert!(
             self.len <= self.cap,
             "Invariant (entry) of `grow` violated: self . len <= self . cap"
         );
-        ::core::debug_assert!(
-            self.cap > 0, "Invariant (entry) of `grow` violated: self . cap > 0"
-        );
-        ::core::assert!(delta > 0, "Pre-condition of `grow` violated: delta > 0");
+        #[cfg(debug_assertions)]
+        {
+            ::core::debug_assert!(
+                self.cap > 0, "Invariant (entry) of `grow` violated: self . cap > 0"
+            );
+        }
+        ::core::assert!(delta > 0, "Precondition of `grow` violated: delta > 0");
         let ret = ::upcheck::__private::__call_body(|| {
             {
                 self.cap += delta;
@@ -104,35 +173,54 @@ impl Buf {
             self.len <= self.cap,
             "Invariant (exit) of `grow` violated: self . len <= self . cap"
         );
-        ::core::debug_assert!(
-            self.cap > 0, "Invariant (exit) of `grow` violated: self . cap > 0"
-        );
+        #[cfg(debug_assertions)]
+        {
+            ::core::debug_assert!(
+                self.cap > 0, "Invariant (exit) of `grow` violated: self . cap > 0"
+            );
+        }
         ret
     }
+    ///
+    /// # Contracts
+    ///
+    /// This function maintains:
+    ///
+    /// - `self . len <= self . cap`
+    /// - `self . cap > 0`
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists contract check into the call site for optimizer elimination"
+    )]
     pub fn into_self(self) -> Self {
         ::core::assert!(
             self.len <= self.cap,
             "Invariant (entry) of `into_self` violated: self . len <= self . cap"
         );
-        ::core::debug_assert!(
-            self.cap > 0, "Invariant (entry) of `into_self` violated: self . cap > 0"
-        );
+        #[cfg(debug_assertions)]
+        {
+            ::core::debug_assert!(
+                self.cap > 0, "Invariant (entry) of `into_self` violated: self . cap > 0"
+            );
+        }
         let ret = ::upcheck::__private::__call_body(|| -> Self { { self } });
         {
             let __upcheck_ret = &ret;
             ::core::assert!(
                 __upcheck_ret.len <= __upcheck_ret.cap,
-                "Invariant (exit) of `into_self` violated: __upcheck_ret . len <= __upcheck_ret . cap"
+                "Invariant (exit) of `into_self` violated: self . len <= self . cap"
             );
         }
         {
             let __upcheck_ret = &ret;
-            ::core::debug_assert!(
-                __upcheck_ret.cap > 0,
-                "Invariant (exit) of `into_self` violated: __upcheck_ret . cap > 0"
-            );
+            #[cfg(debug_assertions)]
+            {
+                ::core::debug_assert!(
+                    __upcheck_ret.cap > 0,
+                    "Invariant (exit) of `into_self` violated: self . cap > 0"
+                );
+            }
         }
         ret
     }

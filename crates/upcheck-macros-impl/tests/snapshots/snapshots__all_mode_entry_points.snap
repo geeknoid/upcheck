@@ -3,14 +3,40 @@ source: crates/upcheck-macros-impl/tests/snapshots.rs
 expression: render_expansion(&out)
 ---
 #[allow(dead_code)]
+///
+/// # Contracts
+///
+/// This function requires:
+///
+/// - `x > 0`
+/// - `x < 10`
+/// - `x < 20`
+///
+/// This function guarantees:
+///
+/// - `ret > 0`
+/// - `ret < 10`
+/// - `ret < 20`
+///
+/// This function maintains:
+///
+/// - `true`
+/// - `true`
+/// - `true`
 #[inline(always)]
-#[allow(clippy::inline_always)]
+#[allow(
+    clippy::inline_always,
+    reason = "hoists contract check into the call site for optimizer elimination"
+)]
 fn qualified(x: i32) -> i32 {
-    ::core::assert!(x > 0, "Pre-condition of `qualified` violated: x > 0");
-    ::core::debug_assert!(x < 10, "Pre-condition of `qualified` violated: x < 10");
+    ::core::assert!(x > 0, "Precondition of `qualified` violated: x > 0");
+    #[cfg(debug_assertions)]
+    {
+        ::core::debug_assert!(x < 10, "Precondition of `qualified` violated: x < 10");
+    }
     #[cfg(test)]
     {
-        ::core::assert!(x < 20, "Pre-condition of `qualified` violated: x < 20");
+        ::core::assert!(x < 20, "Precondition of `qualified` violated: x < 20");
     }
     let ret = {
         fn __upcheck_body(x: i32) -> i32 {
@@ -18,11 +44,16 @@ fn qualified(x: i32) -> i32 {
         }
         __upcheck_body(x)
     };
-    ::core::assert!(ret > 0, "Post-condition of `qualified` violated: ret > 0");
-    ::core::debug_assert!(ret < 10, "Post-condition of `qualified` violated: ret < 10");
+    ::core::assert!(ret > 0, "Postcondition of `qualified` violated: ret > 0");
+    #[cfg(debug_assertions)]
+    {
+        ::core::debug_assert!(
+            ret < 10, "Postcondition of `qualified` violated: ret < 10"
+        );
+    }
     #[cfg(test)]
     {
-        ::core::assert!(ret < 20, "Post-condition of `qualified` violated: ret < 20");
+        ::core::assert!(ret < 20, "Postcondition of `qualified` violated: ret < 20");
     }
     ret
 }

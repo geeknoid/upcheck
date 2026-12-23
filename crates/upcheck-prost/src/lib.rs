@@ -1,16 +1,61 @@
-//! Code generator bridging `buf.validate` (`protovalidate`) protobuf constraints with `upcheck`.
+//! Code generator that connects [`protovalidate`](https://github.com/bufbuild/protovalidate)
+//! (`buf.validate`) Protocol Buffer rules with `upcheck`.
 //!
-//! `upcheck-prost` reads a compiled protobuf `FileDescriptorSet` (such as the one produced by
-//! `prost-build`'s `file_descriptor_set_path` or `protoc --descriptor_set_out`) and generates:
+//! # What `protovalidate` Does
 //!
-//! 1. `impl ::upcheck::Invariant for <Message>` with an `#[inline(always)]` pure-Rust
-//!    `is_valid(&self) -> bool` method enforcing all supported `buf.validate` field rules.
-//! 2. Optional validated accessor traits (`<Message>ValidatedExt` implemented for
-//!    `::upcheck::Validated<<Message>>`) whose `#[inline(always)]` getters carry hoisted
-//!    `#[::upcheck::ensures(...)]` postconditions so LLVM can propagate the protobuf constraints
-//!    into downstream Rust code.
+//! Standard `.proto` files define field names and wire types (`string`, `int32`, `repeated`).
+//! They do not express semantic rules such as "count must be between 1 and 100" or "name must
+//! have at least 3 characters". [`protovalidate`](https://github.com/bufbuild/protovalidate)
+//! (Buf's successor to `protoc-gen-validate`) is the standard Protobuf extension for attaching
+//! validation rules directly to `.proto` fields:
 //!
-//! # Usage in `build.rs`
+//! ```protobuf
+//! syntax = "proto3";
+//! package acme.v1;
+//!
+//! import "buf/validate/validate.proto";
+//!
+//! message CreateWidgetRequest {
+//!   string name = 1 [(buf.validate.field).string = { min_len: 3, max_len: 32 }];
+//!   int32 count = 2 [(buf.validate.field).int32 = { gt: 0, lte: 100 }];
+//! }
+//! ```
+//!
+//! # What `upcheck-prost` Generates
+//!
+//! `upcheck-prost` reads the compiled Protobuf `FileDescriptorSet` from `prost-build` (with
+//! `file_descriptor_set_path`) or `protoc --descriptor_set_out`. It writes Rust code alongside
+//! your `prost` structs:
+//!
+//! 1. **`impl ::upcheck::Invariant for <Message>`**: An `is_valid(&self) -> bool` method that
+//!    checks all supported `buf.validate` field rules in Rust, with no CEL runtime required.
+//! 2. **`<Message>ValidatedExt` for `::upcheck::Validated<<Message>>`** (enabled by default):
+//!    `#[inline(always)]` accessors such as `validated_count(&self) -> i32` with hoisted scalar
+//!    and length postconditions. Because the compiler inlines these checks at the call site, it
+//!    can propagate `.proto` bounds into Rust code and remove downstream division-by-zero or
+//!    bounds checks.
+//!
+//! # Supported `buf.validate` Rules
+//!
+//! - Integers (`int32`, `int64`, `uint32`, `uint64`, `sint32`, `sint64`, `fixed32`, `fixed64`,
+//!   `sfixed32`, `sfixed64`): `const`, `lt`, `lte`, `gt`, `gte`, `in`, `not_in`.
+//! - Floats (`float`, `double`): `const`, `lt`, `lte`, `gt`, `gte`, `in`, `not_in`, `finite`.
+//! - Booleans (`bool`): `const`.
+//! - Strings (`string`): `const`, `len`, `min_len`, `max_len`, `len_bytes`, `min_bytes`,
+//!   `max_bytes`, `prefix`, `suffix`, `contains`, `not_contains`, `in`, `not_in`.
+//! - Bytes (`bytes`): `const`, `len`, `min_len`, `max_len`, `prefix`, `suffix`, `in`, `not_in`.
+//! - Repeated (`repeated`): `min_items`, `max_items`, `unique`, and per-element `items` rules.
+//! - Maps (`map`): `min_pairs`, `max_pairs`, and per-entry `keys` and `values` rules.
+//! - Presence: `required = true` on optional, message, repeated, map, and scalar fields.
+//!
+//! By default, `upcheck-prost` returns [`Error::UnsupportedRule`] if it encounters unsupported
+//! rules such as CEL expressions, regex patterns, `enum`, `ignore`, or constrained `oneof`
+//! fields. Call [`Config::allow_unsupported_rules`] to skip unsupported rules when a runtime
+//! `protovalidate` validator checks them at the RPC boundary.
+//!
+//! # End-to-End Usage
+//!
+//! ## 1. Generate Invariants in `build.rs`
 //!
 //! ```no_run
 //! use std::path::PathBuf;
@@ -18,147 +63,43 @@
 //! let out_dir = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR set by cargo"));
 //! let descriptor_path = out_dir.join("file_descriptor_set.bin");
 //!
+//! // First compile `.proto` files with `prost_build::Config::new()
+//! //   .file_descriptor_set_path(&descriptor_path)
+//! //   .compile_protos(&["proto/acme/v1/widget.proto"], &["proto"])?;`
+//!
 //! upcheck_prost::Config::new()
 //!     .generate_from_descriptor_file(&descriptor_path, &out_dir)
 //!     .expect("failed to generate upcheck invariants");
 //! ```
+//!
+//! ## 2. Include and Use the Generated Code
+//!
+//! ```ignore
+//! pub mod acme_v1 {
+//!     include!(concat!(env!("OUT_DIR"), "/acme.v1.rs"));
+//!     include!(concat!(env!("OUT_DIR"), "/acme.v1.upcheck.rs"));
+//! }
+//!
+//! use acme_v1::{CreateWidgetRequest, CreateWidgetRequestValidatedExt};
+//! use upcheck::Validated;
+//!
+//! fn handle_request(raw: CreateWidgetRequest) -> Result<i32, upcheck::Violation> {
+//!     // Validate once at the RPC boundary:
+//!     let req = Validated::try_new(raw)?;
+//!     // `validated_count()` asserts `ret <= 100 && ret > 0` in an inline stub, so the compiler
+//!     // knows `count > 0` and can remove the division-by-zero check:
+//!     Ok(1000 / req.validated_count())
+//! }
+//! ```
 
 #![forbid(unsafe_code)]
 
-mod codegen;
-pub mod descriptor;
-
-use alloc::collections::BTreeMap;
-use core::fmt::{self, Display, Formatter};
-use std::fs;
-use std::path::Path;
-
 extern crate alloc;
 
-use prost::Message as _;
+mod codegen;
+mod config;
+pub mod descriptor;
+mod error;
 
-use crate::descriptor::FileDescriptorSet;
-
-/// Error returned when decoding descriptors or writing generated files fails.
-#[derive(Debug)]
-pub enum Error {
-    /// Failed to read or write a file on disk.
-    Io(std::io::Error),
-    /// Failed to decode a `FileDescriptorSet` protobuf payload.
-    Decode(prost::DecodeError),
-}
-
-impl Display for Error {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Io(err) => write!(f, "I/O error: {err}"),
-            Self::Decode(err) => write!(f, "protobuf descriptor decode error: {err}"),
-        }
-    }
-}
-
-impl core::error::Error for Error {
-    fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
-        match self {
-            Self::Io(err) => Some(err),
-            Self::Decode(err) => Some(err),
-        }
-    }
-}
-
-impl From<std::io::Error> for Error {
-    fn from(value: std::io::Error) -> Self {
-        Self::Io(value)
-    }
-}
-
-impl From<prost::DecodeError> for Error {
-    fn from(value: prost::DecodeError) -> Self {
-        Self::Decode(value)
-    }
-}
-
-/// Configuration for generating `upcheck` invariants and validated accessors from protobuf
-/// descriptors.
-#[derive(Debug, Clone)]
-pub struct Config {
-    emit_validated_accessors: bool,
-    upcheck_path: String,
-}
-
-impl Default for Config {
-    fn default() -> Self {
-        Self {
-            emit_validated_accessors: true,
-            upcheck_path: String::from("::upcheck"),
-        }
-    }
-}
-
-impl Config {
-    /// Creates a new code generation configuration with default settings.
-    #[must_use]
-    pub fn new() -> Self {
-        Self {
-            emit_validated_accessors: true,
-            upcheck_path: String::from("::upcheck"),
-        }
-    }
-
-    /// Controls whether `<Message>ValidatedExt` traits with hoisted `#[ensures(...)]` getters are
-    /// generated alongside `impl Invariant` (default: `true`).
-    #[must_use]
-    pub const fn emit_validated_accessors(mut self, enabled: bool) -> Self {
-        self.emit_validated_accessors = enabled;
-        self
-    }
-
-    /// Sets the Rust path to the `upcheck` crate used in generated code (default: `"::upcheck"`).
-    #[must_use]
-    pub fn upcheck_path(mut self, path: impl Into<String>) -> Self {
-        self.upcheck_path = path.into();
-        self
-    }
-
-    /// Decodes `descriptor_bytes` as a `FileDescriptorSet` and returns a map from protobuf package
-    /// name to generated Rust source code.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`Error::Decode`] if `descriptor_bytes` is not a valid `FileDescriptorSet`.
-    pub fn generate_from_descriptor_bytes(&self, descriptor_bytes: &[u8]) -> Result<BTreeMap<String, String>, Error> {
-        let fds = FileDescriptorSet::decode(descriptor_bytes)?;
-        Ok(self.generate_from_descriptor_set(&fds))
-    }
-
-    /// Generates Rust source code per protobuf package from an already-decoded
-    /// [`FileDescriptorSet`].
-    #[must_use]
-    pub fn generate_from_descriptor_set(&self, fds: &FileDescriptorSet) -> BTreeMap<String, String> {
-        codegen::generate_packages(fds, self)
-    }
-
-    /// Reads a `FileDescriptorSet` from `descriptor_path` and writes one `<package>.upcheck.rs`
-    /// file per protobuf package into `out_dir`.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`Error::Io`] on filesystem failure or [`Error::Decode`] if the descriptor file is
-    /// invalid.
-    pub fn generate_from_descriptor_file(&self, descriptor_path: impl AsRef<Path>, out_dir: impl AsRef<Path>) -> Result<(), Error> {
-        let bytes = fs::read(descriptor_path.as_ref())?;
-        let packages = self.generate_from_descriptor_bytes(&bytes)?;
-        let out_dir = out_dir.as_ref();
-        fs::create_dir_all(out_dir)?;
-
-        for (pkg, source) in packages {
-            let file_name = if pkg.is_empty() {
-                String::from("_.upcheck.rs")
-            } else {
-                format!("{pkg}.upcheck.rs")
-            };
-            fs::write(out_dir.join(file_name), source)?;
-        }
-        Ok(())
-    }
-}
+pub use config::Config;
+pub use error::Error;

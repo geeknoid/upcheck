@@ -2,37 +2,70 @@
 source: crates/upcheck-macros-impl/tests/snapshots.rs
 expression: render_expansion(&out_msg)
 ---
+///
+/// # Contracts
+///
+/// This type maintains:
+///
+/// - `self . 0 > 0`
 pub struct Port(u16);
+#[allow(
+    single_use_lifetimes,
+    reason = "macro-generated impl forwards struct lifetimes verbatim"
+)]
 impl ::upcheck::Invariant for Port {
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
     fn is_valid(&self) -> bool {
         self.0 > 0
     }
 }
+#[allow(
+    single_use_lifetimes,
+    reason = "macro-generated impl forwards struct lifetimes verbatim"
+)]
 impl Port {
     /// Attempts to construct a validated instance, returning a [`::upcheck::Violation`]
     /// if the refinement invariant does not hold.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::upcheck::Violation`] if the refinement invariant evaluates to `false`.
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
     pub fn try_new(value: u16) -> ::core::result::Result<Self, ::upcheck::Violation> {
         let candidate = Self(value);
         if <Self as ::upcheck::Invariant>::is_valid(&candidate) {
             ::core::result::Result::Ok(candidate)
         } else {
             ::core::result::Result::Err(
-                ::upcheck::Violation::new(
-                    "Port",
-                    "self . 0 > 0",
-                    ::core::option::Option::Some("port must be non-zero"),
-                ),
+                ::upcheck::Violation::from_static(const {
+                    &::upcheck::ViolationDetail::new(
+                        "Port",
+                        "self . 0 > 0",
+                        ::core::option::Option::Some("port must be non-zero"),
+                    )
+                }),
             )
         }
     }
     /// Constructs a validated instance, panicking at the call site if the refinement
     /// invariant does not hold.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the refinement invariant evaluates to `false`.
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
     pub fn new(value: u16) -> Self {
         let candidate = Self(value);
         ::core::assert!(
@@ -42,14 +75,20 @@ impl Port {
         candidate
     }
     /// Returns a shared reference to the inner value.
+    ///
+    /// Implemented as an associated function to avoid shadowing methods named `get` on
+    /// the inner type through [`::core::ops::Deref`].
     #[inline]
-    pub const fn get(&self) -> &u16 {
-        &self.0
+    pub const fn get(this: &Self) -> &u16 {
+        &this.0
     }
     /// Consumes the wrapper and returns the inner value.
+    ///
+    /// Implemented as an associated function to avoid shadowing methods named `into_inner`
+    /// on the inner type through [`::core::ops::Deref`].
     #[inline]
-    pub fn into_inner(self) -> u16 {
-        self.0
+    pub fn into_inner(this: Self) -> u16 {
+        this.0
     }
 }
 impl ::core::convert::TryFrom<u16> for Port {

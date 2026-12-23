@@ -8,13 +8,16 @@ license.workspace = true
 repository.workspace = true
 description = "Implementation of procedural macros for the upcheck design-by-contract crate"
 categories = ["development-tools::procedural-macro-helpers", "no-std"]
-keywords = ["contracts", "design-by-contract", "preconditions", "postconditions", "proc-macro"]
+keywords = [
+    "contracts",
+    "design-by-contract",
+    "preconditions",
+    "postconditions",
+    "proc-macro",
+]
 
 [features]
 default = []
-disable_contracts = []
-override_debug = []
-override_log = []
 serde = []
 
 [dependencies]

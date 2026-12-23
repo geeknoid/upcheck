@@ -7,15 +7,19 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 readme.workspace = true
-description = "Design-by-contract macros that hoist checks into #[inline(always)] call-site stubs"
+description = "Design-by-contract macros that enhance correctness and performance"
 categories = ["development-tools::debugging", "no-std"]
-keywords = ["contracts", "design-by-contract", "invariants", "preconditions", "postconditions"]
+keywords = [
+    "contracts",
+    "design-by-contract",
+    "invariants",
+    "preconditions",
+    "postconditions",
+]
 
 [features]
 default = []
-disable_contracts = ["upcheck-macros/disable_contracts"]
-override_debug = ["upcheck-macros/override_debug"]
-override_log = ["dep:log", "upcheck-macros/override_log"]
+override_log = ["dep:log"]
 serde = ["dep:serde", "upcheck-macros/serde"]
 
 [dependencies]

@@ -2,14 +2,27 @@
 source: crates/upcheck-macros-impl/tests/snapshots.rs
 expression: render_expansion(&out)
 ---
+///
+/// # Contracts
+///
+/// This function requires:
+///
+/// - `x > 0`
+///
+/// This function guarantees:
+///
+/// - `* val == old (* val) + 1`
 #[inline(always)]
-#[allow(clippy::inline_always)]
+#[allow(
+    clippy::inline_always,
+    reason = "hoists contract check into the call site for optimizer elimination"
+)]
 pub unsafe fn bump<'a, T: Copy, const N: usize>(
     val: &'a mut i32,
     x: i32,
     _arr: [T; N],
 ) -> i32 {
-    ::core::assert!(x > 0, "Pre-condition of `bump` violated: x > 0");
+    ::core::assert!(x > 0, "Precondition of `bump` violated: x > 0");
     let __upcheck_old_0 = { *val };
     let ret = {
         unsafe fn __upcheck_body<'a, T: Copy, const N: usize>(
@@ -20,11 +33,14 @@ pub unsafe fn bump<'a, T: Copy, const N: usize>(
             *val += 1;
             x
         }
-        unsafe { __upcheck_body::<T, N>(&mut *val, x, _arr) }
+        #[allow(
+            clippy::undocumented_unsafe_blocks,
+            reason = "forwarding call inside unsafe fn contract wrapper"
+        )] unsafe { __upcheck_body::<T, N>(&mut *val, x, _arr) }
     };
     ::core::assert!(
         * val == __upcheck_old_0 + 1,
-        "Post-condition of `bump` violated: * val == __upcheck_old_0 + 1"
+        "Postcondition of `bump` violated: * val == old (* val) + 1"
     );
     ret
 }

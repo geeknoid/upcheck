@@ -2,9 +2,18 @@
 source: crates/upcheck-macros-impl/tests/snapshots.rs
 expression: render_expansion(&out_destruct)
 ---
+///
+/// # Contracts
+///
+/// This function requires:
+///
+/// - `a + b > 0`
 #[inline(always)]
-#[allow(clippy::inline_always)]
+#[allow(
+    clippy::inline_always,
+    reason = "hoists contract check into the call site for optimizer elimination"
+)]
 fn pair((a, b): (i32, i32)) -> i32 {
-    ::core::assert!(a + b > 0, "Pre-condition of `pair` violated: a + b > 0");
+    ::core::assert!(a + b > 0, "Precondition of `pair` violated: a + b > 0");
     ::upcheck::__private::__call_body(|| -> i32 { { a + b } })
 }

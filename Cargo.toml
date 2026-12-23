@@ -11,22 +11,21 @@ members = [
 version = "0.1.0"
 authors = ["Martin Taillefer <martin@taillefer.org>"]
 edition = "2024"
-rust-version = "1.90.0"
+rust-version = "1.98.0"
 license = "MIT"
 repository = "https://github.com/geeknoid/upcheck"
 readme = "README.md"
 
 [workspace.dependencies]
-insta = { version = "1.46.3", default-features = false }
-log = { version = "0.4.29", default-features = false }
-prettyplease = { version = "0.2.37", default-features = false }
-proc-macro2 = { version = "1.0.106", default-features = false, features = ["proc-macro"] }
-prost = { version = "0.14.1", default-features = false, features = ["derive", "std"] }
-quote = { version = "1.0.46", default-features = false, features = ["proc-macro"] }
-serde = { version = "1.0.228", default-features = false, features = ["derive"] }
-serde_json = { version = "1.0.150", default-features = false, features = ["std"] }
-syn = { version = "2.0.118", default-features = false, features = ["clone-impls", "full", "parsing", "printing", "visit-mut"] }
-upcheck = { version = "=0.1.0", path = "crates/upcheck", default-features = false }
+insta = { version = "1.49.0", default-features = false }
+log = { version = "0.4.35", default-features = false }
+prettyplease = { version = "0.3.0", default-features = false }
+proc-macro2 = { version = "1.0.107", default-features = false, features = ["proc-macro"] }
+prost = { version = "0.14.6", default-features = false, features = ["derive", "std"] }
+quote = { version = "1.0.47", default-features = false, features = ["proc-macro"] }
+serde = { version = "1.0.230", default-features = false }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
+syn = { version = "3.0.10", default-features = false, features = ["clone-impls", "full", "parsing", "printing", "visit", "visit-mut"] }
 upcheck-macros = { version = "=0.1.0", path = "crates/upcheck-macros", default-features = false }
 upcheck-macros-impl = { version = "=0.1.0", path = "crates/upcheck-macros-impl", default-features = false }
 
@@ -38,6 +37,7 @@ redundant_imports = "warn"
 redundant_lifetimes = "warn"
 single_use_lifetimes = "warn"
 trivial_numeric_casts = "warn"
+unreachable_pub = "warn"
 unsafe_code = "deny"
 unsafe_op_in_unsafe_fn = "warn"
 unused_extern_crates = "warn"
@@ -47,8 +47,8 @@ unused_macro_rules = "warn"
 unused_qualifications = "warn"
 unused_results = "warn"
 
-# Allow cfg attributes for coverage builds
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage,coverage_nightly)'] }
+# Allow cfg attributes for coverage builds and build-wide contract overrides
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage,coverage_nightly,upcheck_disable_contracts,upcheck_override_debug,upcheck_override_log,upcheck_kani)'] }
 
 [workspace.lints.clippy]
 cargo = { level = "warn", priority = -1 }
@@ -86,6 +86,7 @@ needless_raw_strings = "warn"
 panic = "warn"
 rc_buffer = "warn"
 rc_mutex = "warn"
+redundant_pub_crate = "allow"
 redundant_type_annotations = "warn"
 renamed_function_params = "warn"
 rest_pat_in_fully_bound_structs = "warn"

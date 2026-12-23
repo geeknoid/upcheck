@@ -3,17 +3,24 @@
 
 use proc_macro2::{Span, TokenStream};
 use quote::{ToTokens, quote};
-use syn::visit_mut::VisitMut;
-use syn::{Attribute, Expr, FnArg, GenericParam, Ident, ImplItem, ImplItemFn, ItemImpl, Pat, ReturnType, Signature, Type};
-
-use crate::ExpandOptions;
-use crate::parse::{
-    ContractArgs, ContractKind, ContractMode, ContractSpec, OldCapture, expr_display, extract_contract_attrs, extract_old_captures,
-    replace_self_ident,
+use syn::parse::{Parse, ParseStream, Parser};
+use syn::visit::{self, Visit};
+use syn::visit_mut::{self, VisitMut};
+use syn::{
+    Attribute, Block, Expr, FnArg, GenericArgument, GenericParam, Generics, Ident, ImplItem, ImplItemFn, Item, ItemImpl, Meta, Pat,
+    PathArguments, ReturnType, Safety, Signature, Token, Type, TypeImplTrait, Visibility,
 };
 
-/// Main entry point for `#[requires]`, `#[ensures]`, and `#[invariant]` (and `debug_*`/`test_*`).
-pub fn expand_contract(
+use crate::ExpandOptions;
+use crate::kani::{expand_function_kani, process_sibling_modifies_attrs};
+use crate::parse::{
+    ContractArgs, ContractKind, ContractMode, ContractSpec, OldCapture, RuntimeMode, emit_old_binding, extract_contract_attrs,
+    extract_old_captures, push_contract_doc_attrs, replace_self_ident,
+};
+use crate::struct_invariant::expand_struct_invariant;
+
+/// Main entry point for `#[requires]`, `#[ensures]`, and `#[invariant]` (and `debug_*`/`test_*`/`verify_*`).
+pub(crate) fn expand_contract(
     kind: ContractKind,
     mode: ContractMode,
     attr: TokenStream,
@@ -26,6 +33,39 @@ pub fn expand_contract(
     }
 }
 
+enum InvariantTarget {
+    Impl(ItemImpl),
+    Fn(ImplItemFn),
+}
+
+impl Parse for InvariantTarget {
+    fn parse(input: ParseStream<'_>) -> syn::Result<Self> {
+        let fork = input.fork();
+        let _ = fork.call(Attribute::parse_outer);
+        let _ = fork.parse::<Token![unsafe]>();
+        let _ = fork.parse::<Token![default]>();
+        if fork.peek(Token![impl]) {
+            Ok(Self::Impl(input.parse()?))
+        } else {
+            Ok(Self::Fn(input.parse()?))
+        }
+    }
+}
+
+fn is_struct_item(item: &TokenStream) -> bool {
+    Parser::parse2(
+        |input: ParseStream<'_>| {
+            let _ = input.call(Attribute::parse_outer);
+            let _ = input.parse::<Visibility>();
+            let is_struct = input.peek(Token![struct]);
+            let _: TokenStream = input.parse()?;
+            Ok(is_struct)
+        },
+        item.clone(),
+    )
+    .unwrap_or(false)
+}
+
 fn expand_contract_inner(
     kind: ContractKind,
     mode: ContractMode,
@@ -33,32 +73,40 @@ fn expand_contract_inner(
     item: TokenStream,
     options: ExpandOptions,
 ) -> syn::Result<TokenStream> {
-    let args: ContractArgs = syn::parse2(attr)?;
-    let first_spec = ContractSpec {
-        kind,
-        mode,
-        cond: args.cond,
-        message: args.message,
-    };
-
-    // An `#[invariant]` attribute may be placed on an `impl` block.
-    if kind == ContractKind::Invariant
-        && let Ok(mut item_impl) = syn::parse2::<ItemImpl>(item.clone())
-    {
-        return expand_impl_invariants(first_spec, &mut item_impl, options);
+    if kind == ContractKind::Invariant && is_struct_item(&item) {
+        if mode != ContractMode::Always {
+            return Err(syn::Error::new(
+                Span::call_site(),
+                "`#[debug_invariant]`, `#[test_invariant]`, and `#[verify_invariant]` cannot be applied to a `struct`; use `#[invariant(...)]`",
+            ));
+        }
+        return expand_struct_invariant(attr, item, options.serde, options.kani);
     }
 
-    // Parse as `ImplItemFn`, which accepts both free functions and methods (with or without `self`).
-    let mut func: ImplItemFn = syn::parse2(item)?;
+    let args: ContractArgs = syn::parse2(attr)?;
+    let first_spec = ContractSpec::from_args(kind, mode, args)?;
+
+    let mut func = if kind == ContractKind::Invariant {
+        match syn::parse2::<InvariantTarget>(item)? {
+            InvariantTarget::Impl(mut item_impl) => {
+                return expand_impl_invariants(first_spec, &mut item_impl, options);
+            }
+            InvariantTarget::Fn(func) => func,
+        }
+    } else {
+        syn::parse2::<ImplItemFn>(item)?
+    };
+
     let mut specs = vec![first_spec];
     let sibling_specs = extract_contract_attrs(&mut func.attrs)?;
     specs.extend(sibling_specs);
+    process_sibling_modifies_attrs(&mut func.attrs, options)?;
 
     if options.disable_contracts {
         return Ok(func.to_token_stream());
     }
 
-    expand_function(&mut func, &specs, false, options)?;
+    expand_function(&mut func, &specs, false, false, options)?;
     Ok(func.to_token_stream())
 }
 
@@ -79,23 +127,27 @@ fn expand_impl_invariants(first_spec: ContractSpec, item_impl: &mut ItemImpl, op
     let is_drop = item_impl
         .trait_
         .as_ref()
-        .is_some_and(|(_, path, _)| path.segments.last().is_some_and(|s| s.ident == "Drop"));
+        .is_some_and(|(path, _)| path.segments.last().is_some_and(|s| s.ident == "Drop"));
 
     if options.disable_contracts {
         for item in &mut item_impl.items {
             if let ImplItem::Fn(method) = item {
                 let _ = extract_contract_attrs(&mut method.attrs)?;
+                process_sibling_modifies_attrs(&mut method.attrs, options)?;
             }
         }
         return Ok(item_impl.to_token_stream());
     }
+
+    let has_outer_generics = !item_impl.generics.params.is_empty();
 
     for item in &mut item_impl.items {
         if let ImplItem::Fn(method) = item {
             let mut method_specs = impl_invariants.clone();
             let own_specs = extract_contract_attrs(&mut method.attrs)?;
             method_specs.extend(own_specs);
-            expand_function(method, &method_specs, is_drop, options)?;
+            process_sibling_modifies_attrs(&mut method.attrs, options)?;
+            expand_function(method, &method_specs, is_drop, has_outer_generics, options)?;
         }
     }
 
@@ -104,7 +156,7 @@ fn expand_impl_invariants(first_spec: ContractSpec, item_impl: &mut ItemImpl, op
 
 /// How the function receives `self`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ReceiverKind {
+pub(crate) enum ReceiverKind {
     /// No `self` parameter (free function or associated function).
     None,
     /// Shared reference `&self`.
@@ -115,26 +167,20 @@ enum ReceiverKind {
     Owned,
 }
 
-fn classify_receiver(sig: &Signature) -> ReceiverKind {
+pub(crate) fn classify_receiver(sig: &Signature) -> ReceiverKind {
     match sig.inputs.first() {
-        Some(FnArg::Receiver(recv)) => {
-            if recv.reference.is_some() {
-                if recv.mutability.is_some() {
-                    ReceiverKind::RefMut
-                } else {
-                    ReceiverKind::Ref
-                }
-            } else {
-                ReceiverKind::Owned
-            }
-        }
+        Some(FnArg::Receiver(recv)) => match &recv.kind {
+            syn::ReceiverKind::Reference(_, _, Some(_)) => ReceiverKind::RefMut,
+            syn::ReceiverKind::Reference(_, _, None) => ReceiverKind::Ref,
+            _ => ReceiverKind::Owned,
+        },
         _ => ReceiverKind::None,
     }
 }
 
 /// Return shape for constructor invariant checking.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ConstructorReturn {
+pub(crate) enum ConstructorReturn {
     /// Returns `Self`.
     DirectSelf,
     /// Returns `Option<Self>`.
@@ -145,7 +191,7 @@ enum ConstructorReturn {
     Other,
 }
 
-fn classify_constructor_return(output: &ReturnType) -> ConstructorReturn {
+pub(crate) fn classify_constructor_return(output: &ReturnType) -> ConstructorReturn {
     let ReturnType::Type(_, ty) = output else {
         return ConstructorReturn::Other;
     };
@@ -156,8 +202,8 @@ fn classify_constructor_return(output: &ReturnType) -> ConstructorReturn {
             return ConstructorReturn::DirectSelf;
         }
         if let Some(last) = tp.path.segments.last()
-            && let syn::PathArguments::AngleBracketed(args) = &last.arguments
-            && let Some(syn::GenericArgument::Type(Type::Path(inner))) = args.args.first()
+            && let PathArguments::AngleBracketed(args) = &last.arguments
+            && let Some(GenericArgument::Type(Type::Path(inner))) = args.args.first()
             && inner.qself.is_none()
             && inner.path.is_ident("Self")
         {
@@ -173,54 +219,59 @@ fn classify_constructor_return(output: &ReturnType) -> ConstructorReturn {
 }
 
 /// Expands a single function or method with the collected `specs` into an `#[inline(always)]`
-/// wrapper stub plus an out-of-line body.
-pub fn expand_function(func: &mut ImplItemFn, specs: &[ContractSpec], is_drop: bool, options: ExpandOptions) -> syn::Result<()> {
-    let fn_name = func.sig.ident.to_string();
-    let receiver = classify_receiver(&func.sig);
-    let ctor_ret = classify_constructor_return(&func.sig.output);
+/// wrapper stub plus an out-of-line body (or Kani verification attributes when `options.kani` is
+/// set).
+struct RuntimeChecks {
+    pre_checks: Vec<TokenStream>,
+    body_pre_checks: Vec<TokenStream>,
+    post_checks: Vec<TokenStream>,
+    old_captures: Vec<OldCapture>,
+}
+
+fn collect_runtime_checks(sig: &Signature, specs: &[ContractSpec], is_drop: bool, options: ExpandOptions) -> syn::Result<RuntimeChecks> {
+    let fn_name = sig.ident.to_string();
+    let receiver = classify_receiver(sig);
+    let ctor_ret = classify_constructor_return(&sig.output);
 
     let mut pre_checks = Vec::new();
-    let mut body_assumes = Vec::new();
+    let mut body_pre_checks = Vec::new();
     let mut post_checks = Vec::new();
-    let mut old_captures: Vec<OldCapture> = Vec::new();
+    let mut old_captures = Vec::new();
 
     for spec in specs {
-        let mode = effective_mode(spec.mode, options);
+        let Some(mode) = effective_mode(spec.mode, options) else {
+            continue;
+        };
         match spec.kind {
             ContractKind::Requires => {
-                pre_checks.push(emit_check(
+                let check = emit_check(
                     mode,
                     &spec.cond,
+                    &spec.cond_display,
                     spec.message.as_ref(),
-                    "Pre-condition",
+                    "Precondition",
                     &fn_name,
                     options,
-                ));
-            }
-            ContractKind::UnsafeRequires => {
-                pre_checks.push(emit_check(
-                    mode,
-                    &spec.cond,
-                    spec.message.as_ref(),
-                    "Pre-condition",
-                    &fn_name,
-                    options,
-                ));
-                if matches!(mode, ContractMode::Always) && !options.override_log {
-                    let cond = &spec.cond;
-                    body_assumes.push(quote! {
-                        #[allow(clippy::undocumented_unsafe_blocks)]
-                        unsafe {
-                            ::core::hint::assert_unchecked(#cond);
-                        }
-                    });
+                );
+                if spec.callee_check {
+                    body_pre_checks.push(check);
+                } else {
+                    pre_checks.push(check);
                 }
             }
             ContractKind::Ensures => {
                 let mut cond = spec.cond.clone();
-                let caps = extract_old_captures(&mut cond, old_captures.len())?;
+                let caps = extract_old_captures(&mut cond, old_captures.len(), mode)?;
                 old_captures.extend(caps);
-                post_checks.push(emit_check(mode, &cond, spec.message.as_ref(), "Post-condition", &fn_name, options));
+                post_checks.push(emit_check(
+                    mode,
+                    &cond,
+                    &spec.cond_display,
+                    spec.message.as_ref(),
+                    "Postcondition",
+                    &fn_name,
+                    options,
+                ));
             }
             ContractKind::Invariant => {
                 emit_invariant_checks(
@@ -238,29 +289,66 @@ pub fn expand_function(func: &mut ImplItemFn, specs: &[ContractSpec], is_drop: b
         }
     }
 
-    // If an invariant was attached to a static helper that doesn't return Self and has no
-    // preconditions/postconditions, skip wrapping.
+    Ok(RuntimeChecks {
+        pre_checks,
+        body_pre_checks,
+        post_checks,
+        old_captures,
+    })
+}
+
+fn expand_function(
+    func: &mut ImplItemFn,
+    specs: &[ContractSpec],
+    is_drop: bool,
+    has_outer_generics: bool,
+    options: ExpandOptions,
+) -> syn::Result<()> {
+    if options.kani {
+        return expand_function_kani(func, specs, is_drop);
+    }
+
+    let RuntimeChecks {
+        pre_checks,
+        body_pre_checks,
+        post_checks,
+        old_captures,
+    } = collect_runtime_checks(&func.sig, specs, is_drop, options)?;
+
+    // When there are no hoisted wrapper checks (only `callee_check` preconditions, `verify_*`
+    // contracts, or a static helper under an `#[invariant]` impl block), skip wrapping and
+    // prepend any `callee_check` statements directly to the function body.
     if pre_checks.is_empty() && post_checks.is_empty() {
+        if !body_pre_checks.is_empty() {
+            push_contract_doc_attrs(&mut func.attrs, specs);
+            func.block = prepend_body_checks(&func.block, &body_pre_checks);
+        } else if specs.iter().any(|s| matches!(s.mode, ContractMode::Verify)) {
+            push_contract_doc_attrs(&mut func.attrs, specs);
+        }
         return Ok(());
     }
 
     let body_inline_attr = extract_inline_attr(&mut func.attrs);
+    push_contract_doc_attrs(&mut func.attrs, specs);
     func.attrs.push(syn::parse_quote!(#[inline(always)]));
-    func.attrs.push(syn::parse_quote!(#[allow(clippy::inline_always)]));
+    func.attrs.push(syn::parse_quote!(#[allow(
+        clippy::inline_always,
+        reason = "hoists contract check into the call site for optimizer elimination"
+    )]));
 
-    let old_bindings: Vec<TokenStream> = old_captures
-        .iter()
-        .map(|cap| {
-            let ident = &cap.ident;
-            let expr = &cap.expr;
-            quote! { let #ident = { #expr }; }
-        })
-        .collect();
+    let old_bindings: Vec<TokenStream> = old_captures.iter().map(emit_old_binding).collect();
 
-    let body_block = prepend_body_assumes(&func.block, &body_assumes);
-    let body_call = build_body_call(&func.sig, &body_block, body_inline_attr.as_ref());
+    // When postconditions capture `old(...)` in the wrapper, evaluate `callee_check` preconditions
+    // before `old(...)` so an invalid input reports the precondition violation instead of panicking
+    // inside `old(...)`.
+    let (wrapper_callee_checks, body_block) = if old_captures.is_empty() {
+        (Vec::new(), prepend_body_checks(&func.block, &body_pre_checks))
+    } else {
+        (body_pre_checks, func.block.clone())
+    };
+    let body_call = build_body_call(&func.sig, &body_block, body_inline_attr.as_ref(), has_outer_generics);
 
-    let new_block: syn::Block = if post_checks.is_empty() {
+    let new_block: Block = if post_checks.is_empty() {
         syn::parse_quote!({
             #(#pre_checks)*
             #body_call
@@ -268,6 +356,7 @@ pub fn expand_function(func: &mut ImplItemFn, specs: &[ContractSpec], is_drop: b
     } else {
         syn::parse_quote!({
             #(#pre_checks)*
+            #(#wrapper_callee_checks)*
             #(#old_bindings)*
             let ret = #body_call;
             #(#post_checks)*
@@ -279,25 +368,21 @@ pub fn expand_function(func: &mut ImplItemFn, specs: &[ContractSpec], is_drop: b
     Ok(())
 }
 
-fn prepend_body_assumes(orig_block: &syn::Block, body_assumes: &[TokenStream]) -> syn::Block {
-    if body_assumes.is_empty() {
-        orig_block.clone()
-    } else {
-        let stmts = &orig_block.stmts;
-        syn::parse_quote!({
-            #(#body_assumes)*
-            #(#stmts)*
-        })
-    }
+fn prepend_body_checks(orig_block: &Block, body_checks: &[TokenStream]) -> Block {
+    let stmts = &orig_block.stmts;
+    syn::parse_quote!({
+        #(#body_checks)*
+        #(#stmts)*
+    })
 }
 
 #[expect(
     clippy::too_many_arguments,
     reason = "internal helper passing already-classified function metadata"
 )]
-fn emit_invariant_checks(
+pub(crate) fn emit_invariant_checks(
     spec: &ContractSpec,
-    mode: ContractMode,
+    mode: RuntimeMode,
     receiver: ReceiverKind,
     ctor_ret: ConstructorReturn,
     is_drop: bool,
@@ -311,6 +396,7 @@ fn emit_invariant_checks(
             pre_checks.push(emit_check(
                 mode,
                 &spec.cond,
+                &spec.cond_display,
                 spec.message.as_ref(),
                 "Invariant (entry)",
                 fn_name,
@@ -321,6 +407,7 @@ fn emit_invariant_checks(
             pre_checks.push(emit_check(
                 mode,
                 &spec.cond,
+                &spec.cond_display,
                 spec.message.as_ref(),
                 "Invariant (entry)",
                 fn_name,
@@ -330,6 +417,7 @@ fn emit_invariant_checks(
                 post_checks.push(emit_check(
                     mode,
                     &spec.cond,
+                    &spec.cond_display,
                     spec.message.as_ref(),
                     "Invariant (exit)",
                     fn_name,
@@ -341,6 +429,7 @@ fn emit_invariant_checks(
             pre_checks.push(emit_check(
                 mode,
                 &spec.cond,
+                &spec.cond_display,
                 spec.message.as_ref(),
                 "Invariant (entry)",
                 fn_name,
@@ -356,7 +445,7 @@ fn emit_invariant_checks(
 
 fn emit_constructor_exit_invariant(
     spec: &ContractSpec,
-    mode: ContractMode,
+    mode: RuntimeMode,
     ctor_ret: ConstructorReturn,
     fn_name: &str,
     options: ExpandOptions,
@@ -364,7 +453,15 @@ fn emit_constructor_exit_invariant(
 ) {
     let ret_ident = Ident::new("__upcheck_ret", Span::call_site());
     let ret_cond = replace_self_ident(&spec.cond, &ret_ident);
-    let check = emit_check(mode, &ret_cond, spec.message.as_ref(), "Invariant (exit)", fn_name, options);
+    let check = emit_check(
+        mode,
+        &ret_cond,
+        &spec.cond_display,
+        spec.message.as_ref(),
+        "Invariant (exit)",
+        fn_name,
+        options,
+    );
 
     match ctor_ret {
         ConstructorReturn::DirectSelf => {
@@ -393,25 +490,29 @@ fn emit_constructor_exit_invariant(
     }
 }
 
-/// Applies crate-level feature overrides to a contract mode.
-pub const fn effective_mode(mode: ContractMode, options: ExpandOptions) -> ContractMode {
-    if options.override_debug && matches!(mode, ContractMode::Always) {
-        ContractMode::Debug
-    } else {
-        mode
+/// Applies crate-level feature overrides to a contract mode, returning `None` for verify-only
+/// contracts that emit no runtime check.
+pub(crate) const fn effective_mode(mode: ContractMode, options: ExpandOptions) -> Option<RuntimeMode> {
+    match mode {
+        ContractMode::Always if options.override_debug => Some(RuntimeMode::Debug),
+        ContractMode::Always => Some(RuntimeMode::Always),
+        ContractMode::Debug => Some(RuntimeMode::Debug),
+        ContractMode::Test => Some(RuntimeMode::Test),
+        ContractMode::Verify => None,
     }
 }
 
 /// Emits a single contract check statement.
-pub fn emit_check(
-    mode: ContractMode,
+pub(crate) fn emit_check(
+    mode: RuntimeMode,
     cond: &Expr,
+    cond_display: &str,
     message: Option<&TokenStream>,
     label: &str,
     fn_name: &str,
     options: ExpandOptions,
 ) -> TokenStream {
-    let default_msg = format!("{label} of `{fn_name}` violated: {}", expr_display(cond));
+    let default_msg = format!("{label} of `{fn_name}` violated: {cond_display}");
     let msg_tokens = message.map_or_else(|| quote!(#default_msg), |m| quote!(#m));
 
     if options.override_log {
@@ -421,13 +522,14 @@ pub fn emit_check(
             }
         };
         return match mode {
-            ContractMode::Always => log_stmt,
-            ContractMode::Debug => quote! {
-                if ::core::cfg!(debug_assertions) {
+            RuntimeMode::Always => log_stmt,
+            RuntimeMode::Debug => quote! {
+                #[cfg(debug_assertions)]
+                {
                     #log_stmt
                 }
             },
-            ContractMode::Test => quote! {
+            RuntimeMode::Test => quote! {
                 #[cfg(test)]
                 {
                     #log_stmt
@@ -437,13 +539,16 @@ pub fn emit_check(
     }
 
     match mode {
-        ContractMode::Always => quote! {
+        RuntimeMode::Always => quote! {
             ::core::assert!(#cond, #msg_tokens);
         },
-        ContractMode::Debug => quote! {
-            ::core::debug_assert!(#cond, #msg_tokens);
+        RuntimeMode::Debug => quote! {
+            #[cfg(debug_assertions)]
+            {
+                ::core::debug_assert!(#cond, #msg_tokens);
+            }
         },
-        ContractMode::Test => quote! {
+        RuntimeMode::Test => quote! {
             #[cfg(test)]
             {
                 ::core::assert!(#cond, #msg_tokens);
@@ -468,7 +573,17 @@ fn extract_inline_attr(attrs: &mut Vec<Attribute>) -> Option<Attribute> {
 }
 
 /// Collects forwarding argument expressions if a nested `fn __upcheck_body` can be used safely.
-fn collect_nested_fn_args(sig: &Signature, block: &syn::Block) -> Option<Vec<TokenStream>> {
+fn collect_nested_fn_args(sig: &Signature, block: &Block, has_outer_generics: bool) -> Option<Vec<TokenStream>> {
+    if has_outer_generics {
+        return None;
+    }
+
+    let has_explicit_type_or_const_generics = sig
+        .generics
+        .params
+        .iter()
+        .any(|p| matches!(p, GenericParam::Type(_) | GenericParam::Const(_)));
+
     let mut call_args = Vec::with_capacity(sig.inputs.len());
     for arg in &sig.inputs {
         let FnArg::Typed(pat_ty) = arg else {
@@ -477,6 +592,12 @@ fn collect_nested_fn_args(sig: &Signature, block: &syn::Block) -> Option<Vec<Tok
         let Pat::Ident(pat_ident) = pat_ty.pat.as_ref() else {
             return None;
         };
+        if pat_ident.by_ref.is_some() {
+            return None;
+        }
+        if has_explicit_type_or_const_generics && contains_impl_trait(&pat_ty.ty) {
+            return None;
+        }
         let ident = &pat_ident.ident;
         let is_mut_ref = matches!(pat_ty.ty.as_ref(), Type::Reference(r) if r.mutability.is_some());
         if is_mut_ref {
@@ -493,13 +614,13 @@ fn collect_nested_fn_args(sig: &Signature, block: &syn::Block) -> Option<Vec<Tok
     Some(call_args)
 }
 
-fn contains_self_type(sig: &Signature, block: &syn::Block) -> bool {
+fn contains_self_type(sig: &Signature, block: &Block) -> bool {
     struct SelfFinder {
         found: bool,
     }
 
-    impl VisitMut for SelfFinder {
-        fn visit_ident_mut(&mut self, i: &mut Ident) {
+    impl<'ast> Visit<'ast> for SelfFinder {
+        fn visit_ident(&mut self, i: &'ast Ident) {
             if i == "Self" {
                 self.found = true;
             }
@@ -507,47 +628,78 @@ fn contains_self_type(sig: &Signature, block: &syn::Block) -> bool {
     }
 
     let mut finder = SelfFinder { found: false };
-    let mut sig_clone = sig.clone();
-    finder.visit_signature_mut(&mut sig_clone);
-    if finder.found {
-        return true;
-    }
-    let mut block_clone = block.clone();
-    finder.visit_block_mut(&mut block_clone);
+    finder.visit_signature(sig);
+    finder.visit_block(block);
     finder.found
 }
 
-fn contains_impl_trait(ty: &Type) -> bool {
+pub(crate) fn contains_impl_trait(ty: &Type) -> bool {
     struct ImplTraitFinder {
         found: bool,
     }
 
-    impl VisitMut for ImplTraitFinder {
-        fn visit_type_impl_trait_mut(&mut self, _: &mut syn::TypeImplTrait) {
+    impl<'ast> Visit<'ast> for ImplTraitFinder {
+        fn visit_type_impl_trait(&mut self, _: &'ast TypeImplTrait) {
             self.found = true;
         }
     }
 
     let mut finder = ImplTraitFinder { found: false };
-    let mut cloned = ty.clone();
-    finder.visit_type_mut(&mut cloned);
+    visit::visit_type(&mut finder, ty);
     finder.found
 }
 
+/// Rewrites top-level `return` expressions in `block` to `break '__upcheck_body` so early returns
+/// inside a `const fn` fallback block still execute postconditions and exit invariants.
+pub(crate) fn rewrite_const_returns(block: &Block) -> Block {
+    struct ReturnRewriter;
+
+    impl VisitMut for ReturnRewriter {
+        fn visit_item_mut(&mut self, _: &mut Item) {
+            // Do not rewrite returns inside nested items (e.g. inner `fn`).
+        }
+
+        fn visit_expr_mut(&mut self, i: &mut Expr) {
+            match i {
+                Expr::Closure(_) | Expr::Async(_) | Expr::Const(_) => {}
+                Expr::Return(ret) => {
+                    if let Some(val) = &mut ret.expr {
+                        self.visit_expr_mut(val);
+                        *i = syn::parse_quote!(break '__upcheck_body #val);
+                    } else {
+                        *i = syn::parse_quote!(break '__upcheck_body);
+                    }
+                }
+                _ => visit_mut::visit_expr_mut(self, i),
+            }
+        }
+    }
+
+    let mut rewritten = block.clone();
+    ReturnRewriter.visit_block_mut(&mut rewritten);
+    rewritten
+}
+
 /// Builds the expression that invokes the out-of-line body.
-fn build_body_call(sig: &Signature, block: &syn::Block, body_inline_attr: Option<&Attribute>) -> TokenStream {
-    if let Some(call_args) = collect_nested_fn_args(sig, block) {
+fn build_body_call(sig: &Signature, block: &Block, body_inline_attr: Option<&Attribute>, has_outer_generics: bool) -> TokenStream {
+    if let Some(call_args) = collect_nested_fn_args(sig, block, has_outer_generics) {
         return build_nested_fn_call(sig, block, body_inline_attr, &call_args);
     }
 
     if sig.asyncness.is_some() {
         return quote! {
-            ::upcheck::__private::__call_async(async { #block }).await
+            (async { #block }).await
         };
     }
 
     if sig.constness.is_some() {
-        return quote! { { #block } };
+        let rewritten = rewrite_const_returns(block);
+        let stmts = &rewritten.stmts;
+        return quote! {
+            '__upcheck_body: {
+                #(#stmts)*
+            }
+        };
     }
 
     let ret_annotation = match &sig.output {
@@ -555,18 +707,25 @@ fn build_body_call(sig: &Signature, block: &syn::Block, body_inline_attr: Option
         ReturnType::Default | ReturnType::Type(_, _) => quote!(),
     };
 
+    let helper = call_body_helper(body_inline_attr);
     quote! {
-        ::upcheck::__private::__call_body(|| #ret_annotation { #block })
+        ::upcheck::__private::#helper(|| #ret_annotation { #block })
     }
 }
 
+/// Selects the `__private::__call_body*` trampoline matching the user's `#[inline(...)]` attribute.
+fn call_body_helper(body_inline_attr: Option<&Attribute>) -> Ident {
+    let name = match body_inline_attr.map(|attr| &attr.meta) {
+        Some(Meta::Path(_)) => "__call_body_inline",
+        Some(Meta::List(list)) if list.tokens.to_string().trim() == "always" => "__call_body_always",
+        Some(Meta::List(list)) if list.tokens.to_string().trim() == "never" => "__call_body_never",
+        _ => "__call_body",
+    };
+    Ident::new(name, Span::call_site())
+}
+
 /// Generates a nested `fn __upcheck_body<...>(...) -> ... { #block }` and calls it.
-fn build_nested_fn_call(
-    sig: &Signature,
-    block: &syn::Block,
-    body_inline_attr: Option<&Attribute>,
-    call_args: &[TokenStream],
-) -> TokenStream {
+fn build_nested_fn_call(sig: &Signature, block: &Block, body_inline_attr: Option<&Attribute>, call_args: &[TokenStream]) -> TokenStream {
     let mut inner_sig = sig.clone();
     let body_ident = Ident::new("__upcheck_body", Span::call_site());
     inner_sig.ident = body_ident.clone();
@@ -575,8 +734,14 @@ fn build_nested_fn_call(
     let await_tok = sig.asyncness.as_ref().map(|_| quote!(.await));
     let call_expr = quote!(#body_ident #turbofish (#(#call_args),*) #await_tok);
 
-    let wrapped_call = if sig.unsafety.is_some() {
-        quote!(unsafe { #call_expr })
+    let wrapped_call = if matches!(sig.safety, Safety::Unsafe(_)) {
+        quote! {
+            #[allow(
+                clippy::undocumented_unsafe_blocks,
+                reason = "forwarding call inside unsafe fn contract wrapper"
+            )]
+            unsafe { #call_expr }
+        }
     } else {
         call_expr
     };
@@ -592,7 +757,7 @@ fn build_nested_fn_call(
     }
 }
 
-fn build_turbofish(generics: &syn::Generics) -> TokenStream {
+pub(crate) fn build_turbofish(generics: &Generics) -> TokenStream {
     let args: Vec<TokenStream> = generics
         .params
         .iter()

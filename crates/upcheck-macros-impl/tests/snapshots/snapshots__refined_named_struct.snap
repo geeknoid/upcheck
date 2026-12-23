@@ -2,22 +2,46 @@
 source: crates/upcheck-macros-impl/tests/snapshots.rs
 expression: render_expansion(&out_named)
 ---
+///
+/// # Contracts
+///
+/// This type maintains:
+///
+/// - `self . start <= self . end`
 pub struct OrderedRange<T: PartialOrd> {
     start: T,
     end: T,
 }
+#[allow(
+    single_use_lifetimes,
+    reason = "macro-generated impl forwards struct lifetimes verbatim"
+)]
 impl<T: PartialOrd> ::upcheck::Invariant for OrderedRange<T> {
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
     fn is_valid(&self) -> bool {
         self.start <= self.end
     }
 }
+#[allow(
+    single_use_lifetimes,
+    reason = "macro-generated impl forwards struct lifetimes verbatim"
+)]
 impl<T: PartialOrd> OrderedRange<T> {
     /// Attempts to construct a validated instance, returning a [`::upcheck::Violation`]
     /// if the refinement invariant does not hold.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::upcheck::Violation`] if the refinement invariant evaluates to `false`.
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
     pub fn try_new(
         start: T,
         end: T,
@@ -27,18 +51,27 @@ impl<T: PartialOrd> OrderedRange<T> {
             ::core::result::Result::Ok(candidate)
         } else {
             ::core::result::Result::Err(
-                ::upcheck::Violation::new(
-                    "OrderedRange",
-                    "self . start <= self . end",
-                    ::core::option::Option::Some("start must not exceed end"),
-                ),
+                ::upcheck::Violation::from_static(const {
+                    &::upcheck::ViolationDetail::new(
+                        "OrderedRange",
+                        "self . start <= self . end",
+                        ::core::option::Option::Some("start must not exceed end"),
+                    )
+                }),
             )
         }
     }
     /// Constructs a validated instance, panicking at the call site if the refinement
     /// invariant does not hold.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the refinement invariant evaluates to `false`.
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
     pub fn new(start: T, end: T) -> Self {
         let candidate = Self { start, end };
         ::core::assert!(

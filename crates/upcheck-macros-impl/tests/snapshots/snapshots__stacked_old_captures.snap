@@ -2,8 +2,18 @@
 source: crates/upcheck-macros-impl/tests/snapshots.rs
 expression: render_expansion(&out_multi_old)
 ---
+///
+/// # Contracts
+///
+/// This function guarantees:
+///
+/// - `ret >= old (a)`
+/// - `ret >= old (b)`
 #[inline(always)]
-#[allow(clippy::inline_always)]
+#[allow(
+    clippy::inline_always,
+    reason = "hoists contract check into the call site for optimizer elimination"
+)]
 fn max_ab(a: i32, b: i32) -> i32 {
     let __upcheck_old_0 = { a };
     let __upcheck_old_1 = { b };
@@ -14,12 +24,10 @@ fn max_ab(a: i32, b: i32) -> i32 {
         __upcheck_body(a, b)
     };
     ::core::assert!(
-        ret >= __upcheck_old_0,
-        "Post-condition of `max_ab` violated: ret >= __upcheck_old_0"
+        ret >= __upcheck_old_0, "Postcondition of `max_ab` violated: ret >= old (a)"
     );
     ::core::assert!(
-        ret >= __upcheck_old_1,
-        "Post-condition of `max_ab` violated: ret >= __upcheck_old_1"
+        ret >= __upcheck_old_1, "Postcondition of `max_ab` violated: ret >= old (b)"
     );
     ret
 }

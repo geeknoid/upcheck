@@ -2,18 +2,30 @@
 source: crates/upcheck-macros-impl/tests/snapshots.rs
 expression: render_expansion(&log_always)
 ---
+///
+/// # Contracts
+///
+/// This function requires:
+///
+/// - `x > 0`
+/// - `x < 10`
+/// - `x < 20`
 #[inline(always)]
-#[allow(clippy::inline_always)]
+#[allow(
+    clippy::inline_always,
+    reason = "hoists contract check into the call site for optimizer elimination"
+)]
 fn f(x: i32) -> i32 {
     if !(x > 0) {
         ::upcheck::__private::log_violation(
-            ::core::format_args!("Pre-condition of `f` violated: x > 0"),
+            ::core::format_args!("Precondition of `f` violated: x > 0"),
         );
     }
-    if ::core::cfg!(debug_assertions) {
+    #[cfg(debug_assertions)]
+    {
         if !(x < 10) {
             ::upcheck::__private::log_violation(
-                ::core::format_args!("Pre-condition of `f` violated: x < 10"),
+                ::core::format_args!("Precondition of `f` violated: x < 10"),
             );
         }
     }
@@ -21,7 +33,7 @@ fn f(x: i32) -> i32 {
     {
         if !(x < 20) {
             ::upcheck::__private::log_violation(
-                ::core::format_args!("Pre-condition of `f` violated: x < 20"),
+                ::core::format_args!("Precondition of `f` violated: x < 20"),
             );
         }
     }

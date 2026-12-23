@@ -19,7 +19,7 @@ jobs:
     steps:
       # prep
       - name: Checkout
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - name: Setup
         uses: ./.github/actions/setup
         with:
@@ -29,10 +29,28 @@ jobs:
 
       # execute
       - name: Build
-        run: cargo build --workspace --all-targets --verbose --color always
-      - name: Tests
+        run: cargo build --workspace --all-targets --features upcheck/serde --verbose --color always
+      - name: Tests (default features)
         if: success() || failure()
-        run: cargo nextest run --workspace --verbose
+        run: cargo nextest run --workspace --no-default-features --verbose
+      - name: Tests (serde)
+        if: success() || failure()
+        run: cargo nextest run --workspace --features upcheck/serde --verbose
+      - name: Tests (override_log)
+        if: success() || failure()
+        env:
+          RUSTFLAGS: "--cfg upcheck_override_log"
+        run: cargo nextest run -p upcheck --test override_modes --features override_log --verbose
+      - name: Tests (override_debug)
+        if: success() || failure()
+        env:
+          RUSTFLAGS: "--cfg upcheck_override_debug"
+        run: cargo nextest run -p upcheck --test override_modes --verbose
+      - name: Tests (disable_contracts)
+        if: success() || failure()
+        env:
+          RUSTFLAGS: "--cfg upcheck_disable_contracts"
+        run: cargo nextest run -p upcheck --test override_modes --verbose
       - name: Docs
         if: success() || failure()
         env:
@@ -40,7 +58,7 @@ jobs:
         run: cargo +${{ env.RUST_NIGHTLY }} doc --workspace --no-deps --verbose --all-features
       - name: Doc Tests
         if: success() || failure()
-        run: cargo test --workspace --doc --verbose --all-features
+        run: cargo test --workspace --doc --verbose --features upcheck/serde
 
   release:
     runs-on: ${{ matrix.os }}
@@ -51,7 +69,7 @@ jobs:
     steps:
       # prep
       - name: Checkout
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - name: Setup
         uses: ./.github/actions/setup
         with:
@@ -71,7 +89,7 @@ jobs:
     steps:
       # prep
       - name: Checkout
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - name: Setup
         uses: ./.github/actions/setup
         with:
@@ -95,6 +113,14 @@ jobs:
       - name: Dependency Validation
         if: success() || failure()
         run: cargo deny --all-features --color always check all
+      - name: Pin Check for GitHub Actions
+        if: success() || failure()
+        shell: bash
+        run: |
+          if grep -rnE '^\s*-?\s*uses:\s+[^./]' .github/ | grep -vE '@[0-9a-f]{40}(\s|$)'; then
+            echo "Found unpinned GitHub Action reference(s) in .github/"
+            exit 1
+          fi
       - name: Readme
         if: success() || failure()
         run: |
@@ -106,17 +132,17 @@ jobs:
     steps:
       # prep
       - name: Checkout
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           fetch-depth: 1
       - name: Setup
         uses: ./.github/actions/setup
         with:
           rust-toolchain: RUST_LATEST
-          cargo-tools: CARGO_SPELLCHECK_VERSION
+          cargo-tools: CARGO_SPELLOTRON_VERSION
 
       - name: Check Spelling
-        run: cargo spellcheck --cfg spellcheck.toml --code 1
+        run: cargo spellotron check --no-user-config
 
   extended-analysis:
     name: extended-analysis (${{ matrix.os }})
@@ -134,20 +160,20 @@ jobs:
     steps:
       # prep
       - name: Checkout
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - name: Setup
         uses: ./.github/actions/setup
         with:
           enable-sccache: true
           rust-toolchain: RUST_NIGHTLY
-          cargo-tools: CARGO_UDEPS_VERSION, CARGO_CAREFUL_VERSION, CARGO_NEXTEST_VERSION
+          cargo-tools: CARGO_UNUSED_DEPS_VERSION, CARGO_CAREFUL_VERSION, CARGO_NEXTEST_VERSION
 
       # execute
-      - name: Udeps
-        run: cargo +${{ env.RUST_NIGHTLY }} udeps --workspace --all-features --color always
+      - name: Unused Dependencies
+        run: cargo +${{ env.RUST_NIGHTLY }} unused-deps --workspace
       - name: Careful
         if: success() || failure()
-        run: cargo +${{ env.RUST_NIGHTLY }} careful nextest run --workspace --all-features --color always --target ${{ matrix.target }}
+        run: cargo +${{ env.RUST_NIGHTLY }} careful nextest run --workspace --features upcheck/serde --color always --target ${{ matrix.target }}
 
   mutation-testing:
     if: github.event_name == 'pull_request'
@@ -156,7 +182,7 @@ jobs:
     steps:
       # prep
       - name: Checkout
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           fetch-depth: 0
       - name: Setup
@@ -183,7 +209,7 @@ jobs:
     steps:
       # prep
       - name: Checkout
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - name: Setup
         uses: ./.github/actions/setup
         with:
@@ -194,9 +220,9 @@ jobs:
 
       # execute
       - name: Generate Coverage
-        run: cargo +${{ env.RUST_NIGHTLY }} llvm-cov --workspace --all-features --lcov --output-path lcov-all.info
+        run: cargo +${{ env.RUST_NIGHTLY }} llvm-cov --workspace --features upcheck/serde --fail-under-lines 100 --fail-under-functions 100 --lcov --output-path lcov-all.info
       - name: Upload Coverage to Codecov
-        uses: codecov/codecov-action@v7.0.0
+        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: lcov-all.info

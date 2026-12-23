@@ -8,20 +8,26 @@ license.workspace = true
 repository.workspace = true
 description = "Procedural macros for the upcheck design-by-contract crate"
 categories = ["development-tools::procedural-macro-helpers", "no-std"]
-keywords = ["contracts", "design-by-contract", "preconditions", "postconditions", "proc-macro"]
+keywords = [
+    "contracts",
+    "design-by-contract",
+    "preconditions",
+    "postconditions",
+    "proc-macro",
+]
 
 [lib]
 proc-macro = true
 
 [features]
 default = []
-disable_contracts = ["upcheck-macros-impl/disable_contracts"]
-override_debug = ["upcheck-macros-impl/override_debug"]
-override_log = ["upcheck-macros-impl/override_log"]
 serde = ["upcheck-macros-impl/serde"]
 
 [dependencies]
 upcheck-macros-impl = { workspace = true }
+
+[dev-dependencies]
+upcheck = { path = "../upcheck", default-features = false }
 
 [lints]
 workspace = true

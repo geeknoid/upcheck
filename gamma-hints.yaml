@@ -1,0 +1,2996 @@
+version: 4
+tool: cargo-gamma 0.9.0
+context:
+  repo_sha: 785fb6351bb8852fc53937b78b15493fdf6b8ef6
+  generated_on: 2026-12-23
+files:
+- path: crates/upcheck/src/lib.rs
+  killers:
+  - package: upcheck
+    target: test:serde
+    test: refined_named_serde_roundtrips_and_rejects_invalid
+  - package: upcheck
+    target: test:serde
+    test: validated_serde_roundtrips_and_rejects_invalid
+  mutants:
+  - id: 0e54c964c794
+    killer: 1
+  - id: 17d8cb283a63
+    killer: 1
+  - id: 2b84f2fbb301
+    killer: 1
+  - id: 7c43427014a2
+    killer: 1
+  - id: b7fe8c881fb6
+    killer: 0
+  - id: c1558c5b1fbe
+    killer: 1
+  - id: dafe7f4366e2
+    killer: 1
+- path: crates/upcheck-macros-impl/src/expand.rs
+  killers:
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: all_mode_entry_points
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: error_diagnostics
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: expand_options_disable_debug_and_log
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: free_fn_generics_mut_ref_unsafe_async_trailing_comma
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: impl_block_invariants_and_drop
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: method_and_special_body_shapes
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: requires_and_ensures_free_fn
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: unsafe_requires_free_fn_method_and_overrides
+  mutants:
+  - id: 00a406344d25
+    killer: 6
+  - id: 0253b60eb756
+    killer: 5
+  - id: 05e7a058efae
+    killer: 3
+  - id: 072b7f50932b
+    killer: 6
+  - id: 0961bf98e65f
+    killer: 1
+  - id: 0a5db2be74f2
+    killer: 5
+  - id: 0b9a8c6bd5a7
+    killer: 5
+  - id: 0d6a0634b160
+    killer: 0
+  - id: 1084860217db
+    killer: 4
+  - id: 10e8bd936a5b
+    killer: 0
+  - id: 1225d5b111f2
+    killer: 6
+  - id: 1420a8f643fa
+    killer: 4
+  - id: 14597e4857d3
+    killer: 6
+  - id: 161df14c8070
+    killer: 7
+  - id: 17ec457ec94c
+    killer: 7
+  - id: 18744315036c
+    killer: 1
+  - id: 18e280bca673
+    killer: 4
+  - id: 1a9251af8840
+    killer: 6
+  - id: 1ae3a12c5da6
+    killer: 6
+  - id: 1af7f0f1cb1d
+    killer: 4
+  - id: 1d1e3f7c45fe
+    killer: 4
+  - id: 1d4aa232691e
+    killer: 4
+  - id: 1db616a1bcbd
+    killer: 4
+  - id: 1f65b89d936d
+    killer: 1
+  - id: 21fdf36d969f
+    killer: 0
+  - id: 22ea80fc3aed
+    killer: 4
+  - id: 2432cd8d2984
+    killer: 4
+  - id: 25d6ebe07637
+    killer: 4
+  - id: 294cd9803514
+    killer: 6
+  - id: 2af4d346b641
+    killer: 4
+  - id: 2c88e2cc4ed8
+    killer: 4
+  - id: 2d192c570873
+    killer: 7
+  - id: 2e01c86e14c4
+    killer: 5
+  - id: 2e357e69a36b
+    killer: 2
+  - id: 2e3a1a9d28f1
+    killer: 7
+  - id: 2e942832e7e0
+    killer: 2
+  - id: 311ba1cbd251
+    killer: 5
+  - id: 312472bfec20
+    killer: 5
+  - id: 349749b2af8e
+    killer: 3
+  - id: 356d7dcae872
+    killer: 5
+  - id: 368c58c01abe
+    killer: 0
+  - id: 3934f7dc6869
+    killer: 3
+  - id: 3b700970ed56
+    killer: 1
+  - id: 3bdf51f95458
+    killer: 3
+  - id: 3c5cc038e110
+    killer: 7
+  - id: 3d303425e7d1
+    killer: 4
+  - id: 3ddaf64d25af
+    killer: 6
+  - id: 3fc70a7a6ce9
+    killer: 1
+  - id: 412abb24f46b
+    killer: 4
+  - id: 41d852469143
+    killer: 6
+  - id: 420b00629d6e
+    killer: 0
+  - id: 42952e995729
+    killer: 4
+  - id: 4393fcdebcf6
+    killer: 0
+  - id: 459e293fc746
+    killer: 4
+  - id: 490a252cb373
+    killer: 4
+  - id: 49607e62fa94
+    killer: 5
+  - id: 4b5530fea210
+    killer: 0
+  - id: 4c311a01f4d9
+    killer: 5
+  - id: 4c4cc4faedd5
+    killer: 0
+  - id: 4ce05fbb78bc
+    killer: 4
+  - id: 4cee40d820c0
+    killer: 4
+  - id: 4eb2eb0d989a
+    killer: 6
+  - id: 4efb72ab55e9
+    killer: 6
+  - id: 502dba3df7e0
+    killer: 2
+  - id: 51b5387d0bba
+    killer: 4
+  - id: 51e96fdd913d
+    killer: 4
+  - id: 5205ea7c07e6
+    killer: 6
+  - id: 52382e55889b
+    killer: 0
+  - id: 524c39fe9557
+    killer: 4
+  - id: 533b9564360e
+    killer: 4
+  - id: 53642415c417
+    killer: 4
+  - id: 58fa8e08d657
+    killer: 2
+  - id: 5914e8f852d3
+    killer: 2
+  - id: 5a3672b1a8ee
+    killer: 6
+  - id: 5a87b781ed80
+    killer: 4
+  - id: 5b7364b169f0
+    killer: 4
+  - id: 5b8ae342f553
+    killer: 0
+  - id: 5be4685fdcd3
+    killer: 6
+  - id: 5f28848f9ae5
+    killer: 4
+  - id: 5fdc00c4ca8e
+    killer: 4
+  - id: 627f30345484
+    killer: 4
+  - id: 63795e39a042
+    killer: 4
+  - id: 65cd320fcfab
+    killer: 7
+  - id: 6717bdcf832d
+    killer: 7
+  - id: 68b71c5f2a0e
+    killer: 4
+  - id: 690576ef9872
+    killer: 4
+  - id: 69e7ea7e5b80
+    killer: 1
+  - id: 6a2b6b005338
+    killer: 1
+  - id: 6ba0bb957666
+    killer: 1
+  - id: 6ce374b62808
+    killer: 0
+  - id: 70f349828967
+    killer: 0
+  - id: 70f3fb1ab5ec
+    killer: 1
+  - id: 70fc9aeefe1a
+    killer: 4
+  - id: 717ecd4d1c06
+    killer: 4
+  - id: 72394af5aa96
+    killer: 6
+  - id: 72d203b6283a
+    killer: 5
+  - id: 741531bc8cbe
+    killer: 4
+  - id: 74cc40fda8e8
+    killer: 4
+  - id: 74d09c43dece
+    killer: 2
+  - id: 763290a199e1
+    killer: 7
+  - id: 779efbb0d630
+    killer: 6
+  - id: 77e37b75e5d5
+    killer: 4
+  - id: 7d2c1c2fa84c
+    killer: 4
+  - id: 7d9c41524c4c
+    killer: 7
+  - id: 7e6bfb9a1951
+    killer: 3
+  - id: 7efee15bbd0b
+    killer: 0
+  - id: 7fa7b814c6e0
+    killer: 4
+  - id: 81ccf5d0248b
+    killer: 0
+  - id: 82fa00e654e7
+    killer: 4
+  - id: 857a2e98af4d
+    killer: 4
+  - id: 85c2c8aa04bb
+    killer: 4
+  - id: 86e5a9e9177b
+    killer: 5
+  - id: 86ee1b0bba05
+    killer: 2
+  - id: 8832aa21a3fb
+    killer: 4
+  - id: 8875973340b9
+    killer: 4
+  - id: 890331d9954e
+    killer: 4
+  - id: 894c86520689
+    killer: 0
+  - id: 89dfbaa1ed7e
+    killer: 4
+  - id: 8b98bc9d1ec8
+    killer: 1
+  - id: 92e3b9a20256
+    killer: 0
+  - id: 93299200854a
+    killer: 4
+  - id: 954e2026f733
+    killer: 0
+  - id: 955fced7c44e
+    killer: 4
+  - id: 95e5f19876a0
+    killer: 4
+  - id: 972d27d61ebd
+    killer: 5
+  - id: 97cd020d04b9
+    killer: 4
+  - id: 97fe47ca4676
+    killer: 2
+  - id: 998b667c0123
+    killer: 5
+  - id: 99d52b8b7bef
+    killer: 4
+  - id: 9a9a3ee25ee4
+    killer: 4
+  - id: 9b2b08395cf3
+    killer: 3
+  - id: 9b35e42cb2e5
+    killer: 4
+  - id: 9bdcfda3a7bc
+    killer: 5
+  - id: 9c5c7516016e
+    killer: 5
+  - id: 9e16cd27b37f
+    killer: 4
+  - id: a012e040c915
+    killer: 0
+  - id: a138369c93fa
+    killer: 4
+  - id: a322012f7a55
+    killer: 4
+  - id: a556e62b84b6
+    killer: 4
+  - id: a65261369330
+    killer: 7
+  - id: a809aa566f30
+    killer: 4
+  - id: a937d9b25b4d
+    killer: 7
+  - id: abc9af31f6a5
+    killer: 2
+  - id: ac9ec9272ce1
+    killer: 4
+  - id: ad4060eebc46
+    killer: 0
+  - id: ae4cde3b370b
+    killer: 4
+  - id: af14a61b0e76
+    killer: 3
+  - id: b0563dd6b45a
+    killer: 4
+  - id: b0d6d3d11ede
+    killer: 7
+  - id: b29e0f13ba93
+    killer: 0
+  - id: b501332d67bf
+    killer: 2
+  - id: b52732e067be
+    killer: 6
+  - id: b73892af3b88
+    killer: 4
+  - id: b78c06dd673f
+    killer: 6
+  - id: b85aa9f68400
+    killer: 0
+  - id: b91f8345f3c9
+    killer: 4
+  - id: bad51b4f273b
+    killer: 1
+  - id: bbd6ed2b137a
+    killer: 4
+  - id: bc1304fbb78c
+    killer: 7
+  - id: bd4d9cec669b
+    killer: 4
+  - id: bd6922686899
+    killer: 4
+  - id: be179a4a1d04
+    killer: 5
+  - id: bff6d9635791
+    killer: 5
+  - id: c379cc2593f6
+    killer: 4
+  - id: c4742d70314e
+    killer: 4
+  - id: c4b4cc85788b
+    killer: 0
+  - id: c4bb3f91b171
+    killer: 4
+  - id: c72ee489a74c
+    killer: 5
+  - id: c739b74f8f87
+    killer: 4
+  - id: c8808683d327
+    killer: 5
+  - id: c9872dd3fcd3
+    killer: 4
+  - id: cacf8f1e4d11
+    killer: 4
+  - id: cc06db504b30
+    killer: 0
+  - id: cd746bd60e7e
+    killer: 3
+  - id: cf8eb11f3ed2
+    killer: 2
+  - id: d0815f6864b8
+    killer: 4
+  - id: d11bc7a9c635
+    killer: 5
+  - id: d1a13bf537d0
+    killer: 5
+  - id: d2cc4469531b
+    killer: 4
+  - id: d3b2cacc294f
+    killer: 0
+  - id: d5840bf98c68
+    killer: 0
+  - id: d748e734b2f9
+    killer: 2
+  - id: d783b9754bdb
+    killer: 6
+  - id: d789634b916f
+    killer: 4
+  - id: d81e8f175d98
+    killer: 6
+  - id: d8d3dea729a6
+    killer: 1
+  - id: d98f4fb0befd
+    killer: 0
+  - id: da0fb2e934e6
+    killer: 4
+  - id: dc4100b4741a
+    killer: 4
+  - id: dcff17756787
+    killer: 1
+  - id: de5981546db3
+    killer: 6
+  - id: de7e13b1d166
+    killer: 6
+  - id: dfb7cc07bc3b
+    killer: 4
+  - id: dfdc80fcd58d
+    killer: 5
+  - id: e1324694d731
+    killer: 5
+  - id: e2ede6a922fe
+    killer: 4
+  - id: e322c64d7c43
+    killer: 4
+  - id: e4550bea2ccf
+    killer: 5
+  - id: e487aa99a4e2
+    killer: 4
+  - id: e50d16fc1718
+    killer: 4
+  - id: e58f492a722c
+    killer: 0
+  - id: e592e2fbee17
+    killer: 0
+  - id: e62a1907b3ca
+    killer: 1
+  - id: e7f60654cc20
+    killer: 7
+  - id: e98e766b4769
+    killer: 4
+  - id: eba01d6cc640
+    killer: 4
+  - id: ef5f8ad1fa17
+    killer: 5
+  - id: f07ff63d2028
+    killer: 7
+  - id: f120cf3494c0
+    killer: 1
+  - id: f168e89ffbe5
+    killer: 4
+  - id: f1b62869eeb0
+    killer: 1
+  - id: f230b9b04305
+    killer: 3
+  - id: f30708921460
+    killer: 7
+  - id: f31a57b06e36
+    killer: 4
+  - id: f37c5836c580
+    killer: 4
+  - id: f433481793bf
+    killer: 4
+  - id: f56628c75e6f
+    killer: 5
+  - id: f658ae904f97
+    killer: 4
+  - id: f7893e6d0722
+    killer: 4
+  - id: f886715e8f5a
+    killer: 0
+  - id: f92a2566417e
+    killer: 6
+  - id: fbc8f2b127ac
+    killer: 4
+  - id: fbfde1e1eb39
+    killer: 4
+  - id: fc0186aad5bc
+    killer: 4
+  - id: fc9cc819fe57
+    killer: 0
+  - id: fccfddf33290
+    killer: 0
+  - id: fe98f5dd15ce
+    killer: 2
+- path: crates/upcheck-macros-impl/src/lib.rs
+  killers:
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: contract_trait_def_and_impl
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: expand_options_disable_debug_and_log
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: refined_struct_with_and_without_message
+  mutants:
+  - id: 19c062105f15
+    killer: 0
+  - id: 51af8eec9ee6
+    killer: 1
+  - id: eae07b3dbbf7
+    killer: 2
+- path: crates/upcheck-macros-impl/src/parse.rs
+  killers:
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: all_mode_entry_points
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: contract_trait_def_and_impl
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: error_diagnostics
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: free_fn_generics_mut_ref_unsafe_async_trailing_comma
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: impl_block_invariants_and_drop
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: method_and_special_body_shapes
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: refined_struct_with_and_without_message
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: requires_and_ensures_free_fn
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: unsafe_requires_free_fn_method_and_overrides
+  mutants:
+  - id: 0072074a1774
+    killer: 0
+  - id: 03c1d4e262ff
+    killer: 0
+  - id: 068bfc08d9d5
+    killer: 2
+  - id: 09371d8193f0
+    killer: 4
+  - id: 0bbfa708f71a
+    killer: 0
+  - id: 0dabae3a54c2
+    killer: 4
+  - id: 145c42e6eb78
+    killer: 0
+  - id: 15e89690d1e1
+    killer: 0
+  - id: 163fd7a561f6
+    killer: 0
+  - id: 18326486e346
+    killer: 0
+  - id: 21b97d2f01c9
+    killer: 1
+  - id: 234ead600f9a
+    killer: 2
+  - id: 2428debf7f12
+    killer: 1
+  - id: 2b22465e9a0d
+    killer: 1
+  - id: 34f735401b0e
+    killer: 4
+  - id: 388ad86af8c1
+    killer: 2
+  - id: 3cc8d9b706d4
+    killer: 0
+  - id: 416c40f95438
+    killer: 1
+  - id: 4343a1b98ba4
+    killer: 1
+  - id: 455ca8c4ee21
+    killer: 4
+  - id: 48e79b791c2a
+    killer: 4
+  - id: 4949ed074e93
+    killer: 4
+  - id: 4d702c1bd0be
+    killer: 3
+  - id: 4f88b47eb05b
+    killer: 1
+  - id: 50b1655bfabe
+    killer: 0
+  - id: 51723f3c16aa
+    killer: 6
+  - id: 52fae0e5c456
+    killer: 8
+  - id: 55cb04951293
+    killer: 0
+  - id: 60e2829a2761
+    killer: 0
+  - id: 6444ab4b1e9e
+    killer: 2
+  - id: 675dbf376c9f
+    killer: 1
+  - id: 811f053fd0d0
+    killer: 7
+  - id: 8d2681898f0c
+    killer: 0
+  - id: 907f94c16813
+    killer: 2
+  - id: 99ecfe636b2f
+    killer: 5
+  - id: 9b9b41840cef
+    killer: 2
+  - id: 9bdbfc47f01f
+    killer: 1
+  - id: 9ddbfdce5822
+    killer: 0
+  - id: 9f97c6404ffb
+    killer: 1
+  - id: a1ac09a9ab76
+    killer: 1
+  - id: a278b472b46a
+    killer: 8
+  - id: a30ecd603746
+    killer: 3
+  - id: a58a480a188d
+    killer: 0
+  - id: aa9564d4d9e8
+    killer: 1
+  - id: aab3c0e96dba
+    killer: 0
+  - id: ab8376020d2f
+    killer: 3
+  - id: ac58fb8f6497
+    killer: 7
+  - id: b04173d82fa1
+    killer: 0
+  - id: b6cb8422efd3
+    killer: 0
+  - id: bd243ce4f5ad
+    killer: 1
+  - id: c31587e19142
+    killer: 0
+  - id: c46c27682d90
+    killer: 4
+  - id: c62401ceae4a
+    killer: 4
+  - id: c860744aa1b3
+    killer: 1
+  - id: cc069c2c11ee
+    killer: 2
+  - id: d3c7c28042c5
+    killer: 0
+  - id: d408b8fb6cf3
+    killer: 0
+  - id: d668fc292e13
+    killer: 4
+  - id: df3a0f604e77
+    killer: 1
+  - id: e24151afc36e
+    killer: 6
+  - id: e6bf7ee0e1e8
+    killer: 1
+  - id: ef0354b13843
+    killer: 2
+  - id: f173d3fc65fc
+    killer: 1
+  - id: f2072334b696
+    killer: 0
+  - id: f69115b29533
+    killer: 1
+  - id: f6fb5534bfbf
+    killer: 0
+  - id: f9b5e1b70d1c
+    killer: 2
+  - id: ff23d2dcc164
+    killer: 1
+- path: crates/upcheck-macros-impl/src/refined.rs
+  killers:
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: error_diagnostics
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: refined_struct_with_and_without_message
+  mutants:
+  - id: 08b45c1c7a36
+    killer: 1
+  - id: 0cda19eb39e2
+    killer: 1
+  - id: 109bd91b80da
+    killer: 1
+  - id: 1aa2ccf882da
+    killer: 1
+  - id: 24755bb0243e
+    killer: 1
+  - id: 2a84a46dae02
+    killer: 1
+  - id: 2fa6d3b41bee
+    killer: 1
+  - id: 30d15a2eecd0
+    killer: 1
+  - id: 315489d34b10
+    killer: 0
+  - id: 3494d1f212ea
+    killer: 1
+  - id: 37c8b18f5416
+    killer: 1
+  - id: 3a3f60e621a2
+    killer: 1
+  - id: 3ece8fa314b3
+    killer: 1
+  - id: 3faa9b7bec64
+    killer: 1
+  - id: 42a713b0cc71
+    killer: 1
+  - id: 51cd36d23c46
+    killer: 1
+  - id: 5545e63d2b4a
+    killer: 1
+  - id: 5f997c77256f
+    killer: 0
+  - id: 634c6feace9d
+    killer: 1
+  - id: 67692da4cb4d
+    killer: 1
+  - id: 799480145f31
+    killer: 1
+  - id: 7e043505145b
+    killer: 1
+  - id: 807a9e926432
+    killer: 1
+  - id: 8201a93e3e82
+    killer: 1
+  - id: 865da595e50a
+    killer: 0
+  - id: 896c0d22cb5f
+    killer: 1
+  - id: 8b9d14e192a4
+    killer: 1
+  - id: 943bd3aabe8a
+    killer: 0
+  - id: 97cfe538da60
+    killer: 1
+  - id: 99762af61b1d
+    killer: 1
+  - id: ac911fde48de
+    killer: 1
+  - id: af9693ebd41b
+    killer: 1
+  - id: bc62a69043a1
+    killer: 1
+  - id: bc66acd0c503
+    killer: 1
+  - id: c35c991f8c91
+    killer: 1
+  - id: cc46dd0032bc
+    killer: 1
+  - id: d13bcc5b7b9c
+    killer: 1
+  - id: d458b58c0000
+    killer: 0
+  - id: dbd879a300d1
+    killer: 0
+  - id: dbe67a7e3400
+    killer: 1
+  - id: ea958d298868
+    killer: 1
+  - id: f274be39309b
+    killer: 1
+  - id: f3c2f2398def
+    killer: 1
+  - id: f5b7ec59429b
+    killer: 0
+  - id: f866c7aea7c1
+    killer: 1
+  - id: ffc1fb452d42
+    killer: 1
+- path: crates/upcheck-macros-impl/src/trait_contract.rs
+  killers:
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: contract_trait_def_and_impl
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: error_diagnostics
+  mutants:
+  - id: 00d4b33839cb
+    killer: 0
+  - id: 0345a4a2f55c
+    killer: 0
+  - id: 056878d75c41
+    killer: 1
+  - id: 07250c81a78c
+    killer: 1
+  - id: 0b0d1c473fea
+    killer: 0
+  - id: 0cd466930b43
+    killer: 0
+  - id: 11586d8d7f23
+    killer: 1
+  - id: 16de7f58fd15
+    killer: 0
+  - id: 17efc9873fcc
+    killer: 0
+  - id: 1a56acaadd33
+    killer: 0
+  - id: 1ae234aa84de
+    killer: 0
+  - id: 1bb5ede75d93
+    killer: 0
+  - id: 1ff38e694c80
+    killer: 0
+  - id: 2260b39857c6
+    killer: 0
+  - id: 260cdeb6f821
+    killer: 0
+  - id: 2844188da0f5
+    killer: 0
+  - id: 2c6a634f47e2
+    killer: 1
+  - id: 2c7c95970a4f
+    killer: 0
+  - id: 2d59f5ea7837
+    killer: 0
+  - id: 2e61037315f7
+    killer: 1
+  - id: 2e78978980bc
+    killer: 0
+  - id: 2fcb71101e91
+    killer: 0
+  - id: 39219a74275f
+    killer: 0
+  - id: 3aafc48ab0b5
+    killer: 0
+  - id: 3d4fb69732fe
+    killer: 0
+  - id: 3e052bb17612
+    killer: 0
+  - id: 419c5a67515d
+    killer: 0
+  - id: 550374b1bf4d
+    killer: 0
+  - id: 559e4f44cc34
+    killer: 0
+  - id: 5df9643651c5
+    killer: 0
+  - id: 5e9a223d68e1
+    killer: 0
+  - id: 5f71c6829689
+    killer: 0
+  - id: 651026ad8b28
+    killer: 0
+  - id: 67777512b92e
+    killer: 1
+  - id: 67ff3d77c04a
+    killer: 1
+  - id: 68a66da07ca8
+    killer: 0
+  - id: 6c37648c0712
+    killer: 0
+  - id: 6cbd88dbf181
+    killer: 0
+  - id: 6d58f3374865
+    killer: 0
+  - id: 6f10534b8807
+    killer: 0
+  - id: 77a09d010037
+    killer: 0
+  - id: 7c3e3acc9797
+    killer: 0
+  - id: 8034f1d0b642
+    killer: 0
+  - id: 84b5961edb44
+    killer: 1
+  - id: 8875a92b6209
+    killer: 0
+  - id: 89e3d8891082
+    killer: 0
+  - id: 90c6fdfb0577
+    killer: 0
+  - id: 92c4e3c7f316
+    killer: 0
+  - id: 94cddda600cb
+    killer: 0
+  - id: 9e7833a934c3
+    killer: 0
+  - id: 9f55f60b5174
+    killer: 0
+  - id: a0a02a8c663f
+    killer: 1
+  - id: ac5d0962e176
+    killer: 0
+  - id: b0d13bd70cfb
+    killer: 1
+  - id: bae5c9313cb4
+    killer: 1
+  - id: bef1e092ba69
+    killer: 0
+  - id: c5fb830f7b6d
+    killer: 0
+  - id: c60eb0c47d76
+    killer: 0
+  - id: c92172fa552f
+    killer: 0
+  - id: cb959451db77
+    killer: 0
+  - id: d0a69765c385
+    killer: 0
+  - id: d171ab096160
+    killer: 0
+  - id: d21ba1768f15
+    killer: 0
+  - id: dccb48206747
+    killer: 0
+  - id: e182e5f85216
+    killer: 0
+  - id: e9e730a15c4e
+    killer: 0
+  - id: ebd3d5b4585f
+    killer: 0
+  - id: ecc6ad3b2fcd
+    killer: 0
+  - id: f15e8b63d388
+    killer: 1
+  - id: f1eabc4d3064
+    killer: 0
+  - id: f2ba38f3c095
+    killer: 0
+  - id: f90808ab8e4c
+    killer: 0
+  - id: fdfd0c03b485
+    killer: 1
+- path: crates/upcheck-prost/src/codegen.rs
+  killers:
+  - package: upcheck-prost
+    target: test:codegen
+    test: can_disable_validated_accessors
+  - package: upcheck-prost
+    target: test:codegen
+    test: roundtrips_descriptor_and_generates_invariants_and_accessors
+  mutants:
+  - id: 0007e2b4154a
+    killer: 1
+  - id: 003e9b866b50
+    killer: 1
+  - id: 031f600e8f7e
+    killer: 1
+  - id: 033cfad48414
+    killer: 1
+  - id: 040576855eea
+    killer: 1
+  - id: 05356a8441a1
+    killer: 1
+  - id: 06943e110049
+    killer: 1
+  - id: 075cb93fd32d
+    killer: 1
+  - id: 0779be4d0c8b
+    killer: 1
+  - id: 07e9d63edb20
+    killer: 1
+  - id: 089d18ebcf0b
+    killer: 1
+  - id: 095d91edbd33
+    killer: 1
+  - id: '096541204366'
+    killer: 1
+  - id: 099a6ef01e43
+    killer: 1
+  - id: 09c2230ba09d
+    killer: 1
+  - id: 0abc4f5f7926
+    killer: 1
+  - id: 0b015b5ef3ca
+    killer: 1
+  - id: 0b24be87e1d5
+    killer: 1
+  - id: 0b9b3c616690
+    killer: 1
+  - id: 0c4629c7c2fd
+    killer: 1
+  - id: 0c9a8e0bc978
+    killer: 1
+  - id: 0cdb4e20145f
+    killer: 1
+  - id: 0dabfe7b6336
+    killer: 1
+  - id: 0dd295057df5
+    killer: 0
+  - id: 0ecc2fee5f64
+    killer: 1
+  - id: 0f8dbe523d65
+    killer: 1
+  - id: 1060eda12f56
+    killer: 1
+  - id: 108d1b45f2a9
+    killer: 1
+  - id: 10df01b0ad44
+    killer: 1
+  - id: 11c289319189
+    killer: 1
+  - id: 120ccf2bdfac
+    killer: 1
+  - id: 124286b36873
+    killer: 1
+  - id: 1254284935bc
+    killer: 1
+  - id: 12662aaa7ccf
+    killer: 1
+  - id: 1286c6eb6911
+    killer: 1
+  - id: 129c05ce8d4d
+    killer: 1
+  - id: 1434fc01dd40
+    killer: 1
+  - id: 14905803ec68
+    killer: 1
+  - id: 14f448e41397
+    killer: 1
+  - id: 15d4565f7629
+    killer: 1
+  - id: 161aec9e43b8
+    killer: 1
+  - id: 16ea567f9615
+    killer: 1
+  - id: 1790245829ea
+    killer: 1
+  - id: 189e35f0869b
+    killer: 1
+  - id: 1913cdfb1160
+    killer: 1
+  - id: 1a16b272fa42
+    killer: 1
+  - id: 1c039726fd1b
+    killer: 1
+  - id: 1cb9d8698020
+    killer: 1
+  - id: 1d5421b64394
+    killer: 1
+  - id: 1de1e0d391b8
+    killer: 1
+  - id: 1e1e7e0631c1
+    killer: 1
+  - id: 1e30167e9223
+    killer: 1
+  - id: 1ec795381094
+    killer: 1
+  - id: 1f578d3bd208
+    killer: 1
+  - id: 1fcee36ee911
+    killer: 1
+  - id: 2031a89139ce
+    killer: 1
+  - id: 212cc336feec
+    killer: 1
+  - id: 218da2e95f44
+    killer: 1
+  - id: 21ab49ddb365
+    killer: 1
+  - id: 21cb20afd206
+    killer: 1
+  - id: 22ad5c32f9a8
+    killer: 1
+  - id: 236998651dae
+    killer: 1
+  - id: 23a5f9c8faa7
+    killer: 1
+  - id: 24694d23e6e3
+    killer: 1
+  - id: 25353b8c3f49
+    killer: 1
+  - id: 25b02bb48c11
+    killer: 1
+  - id: 2669eb1ddcf9
+    killer: 1
+  - id: 27fa9532f7d7
+    killer: 1
+  - id: 28fd89e34950
+    killer: 1
+  - id: 294fe07663c1
+    killer: 1
+  - id: 29e9795f3e26
+    killer: 1
+  - id: 2a168e5fc317
+    killer: 1
+  - id: 2a795db565cb
+    killer: 1
+  - id: 2a9292340d1c
+    killer: 1
+  - id: 2b19a7f534e0
+    killer: 1
+  - id: 2c92e9bcd71a
+    killer: 1
+  - id: 2d841f4903a8
+    killer: 1
+  - id: 2e1a717e3e81
+    killer: 1
+  - id: 2ea7e764c4d6
+    killer: 1
+  - id: 2ed8eca5fdc7
+    killer: 1
+  - id: 2efb5ba9877f
+    killer: 1
+  - id: 30b8e2e47ec9
+    killer: 1
+  - id: 30c310ff4fcf
+    killer: 1
+  - id: 3232dceaa5de
+    killer: 1
+  - id: 3255404e3cdb
+    killer: 1
+  - id: 327e97b953ad
+    killer: 1
+  - id: 32ab6d7c9afd
+    killer: 1
+  - id: 32d5191a1b48
+    killer: 1
+  - id: 33144306cc2c
+    killer: 1
+  - id: 33325c47b5a8
+    killer: 1
+  - id: 368dea8722bc
+    killer: 1
+  - id: 36f6e59bc912
+    killer: 1
+  - id: 37316772526b
+    killer: 1
+  - id: 37ee489e9938
+    killer: 1
+  - id: 387d8204187b
+    killer: 1
+  - id: 38b8e265e8f1
+    killer: 1
+  - id: 38c9670c0575
+    killer: 1
+  - id: 3a3bfeda9929
+    killer: 1
+  - id: 3b9761f6d47f
+    killer: 1
+  - id: 3be73d907ff8
+    killer: 1
+  - id: 3d9bcf1c0212
+    killer: 1
+  - id: 3dd703197d47
+    killer: 1
+  - id: 3df845f822d7
+    killer: 1
+  - id: 3e14509fedf2
+    killer: 1
+  - id: 3fc30b6c7189
+    killer: 1
+  - id: 41359e154aea
+    killer: 1
+  - id: 41ff02fab94e
+    killer: 1
+  - id: 45094c4d33ff
+    killer: 1
+  - id: 45a4b6e2682d
+    killer: 1
+  - id: 45c29bd5b8f2
+    killer: 1
+  - id: 464a3d528728
+    killer: 1
+  - id: 470168e0c7da
+    killer: 1
+  - id: 4702033968f2
+    killer: 1
+  - id: 48b2f9a4ae31
+    killer: 1
+  - id: 48bb0c6fdb60
+    killer: 1
+  - id: 48e7fa21f8bf
+    killer: 1
+  - id: 4b1872fb80b8
+    killer: 1
+  - id: 4bfc97b1fec0
+    killer: 1
+  - id: 4c05d8d1d0a5
+    killer: 1
+  - id: 4e0e3264848a
+    killer: 1
+  - id: 4e37a39a2100
+    killer: 1
+  - id: 4e8acdec9914
+    killer: 1
+  - id: 4e90c25d2d58
+    killer: 0
+  - id: 502cfd9c657f
+    killer: 1
+  - id: 5087aee0c8e3
+    killer: 1
+  - id: 512c60279633
+    killer: 1
+  - id: 513e7974f8f7
+    killer: 1
+  - id: 51a2316d9ca4
+    killer: 1
+  - id: 52a22be9aa59
+    killer: 1
+  - id: 52f250e10548
+    killer: 1
+  - id: 53ef606a268d
+    killer: 1
+  - id: 54ed7f0823be
+    killer: 1
+  - id: 567305f72197
+    killer: 1
+  - id: 58ada4868ad0
+    killer: 1
+  - id: 58eab4b3588b
+    killer: 1
+  - id: 59012e23efec
+    killer: 1
+  - id: 5902fcdee088
+    killer: 1
+  - id: 59721fea56f5
+    killer: 1
+  - id: 59da563c5243
+    killer: 1
+  - id: 59e66de25802
+    killer: 1
+  - id: 5a49a47ac8a5
+    killer: 1
+  - id: 5b507cda6979
+    killer: 1
+  - id: 5e37070b675e
+    killer: 1
+  - id: 5fecd3c48e89
+    killer: 1
+  - id: 605b74c3c6a4
+    killer: 1
+  - id: 6077d5cd5f95
+    killer: 1
+  - id: 614cbb05fda9
+    killer: 1
+  - id: 618d57338e05
+    killer: 1
+  - id: 6251436593d1
+    killer: 1
+  - id: 62bae50305c0
+    killer: 1
+  - id: 630e77bcf47b
+    killer: 1
+  - id: 633f38249099
+    killer: 1
+  - id: 63681f5cd3fa
+    killer: 1
+  - id: 6495ecac1f54
+    killer: 1
+  - id: 64bdab04c58d
+    killer: 1
+  - id: 651d68d3182c
+    killer: 1
+  - id: 661bb402c990
+    killer: 1
+  - id: 662988992d35
+    killer: 1
+  - id: 66a49eccbe6e
+    killer: 1
+  - id: 66b0af5c6a83
+    killer: 1
+  - id: 66f308c420b0
+    killer: 1
+  - id: 677f1c0e0eeb
+    killer: 1
+  - id: 688cb5cc1390
+    killer: 1
+  - id: '692407104173'
+    killer: 1
+  - id: 692644d638bd
+    killer: 1
+  - id: 697c267983b7
+    killer: 1
+  - id: 69e2435cdbd9
+    killer: 1
+  - id: 69ed01651ddc
+    killer: 0
+  - id: 69f250bf6764
+    killer: 1
+  - id: 6a208788a2df
+    killer: 1
+  - id: 6b1813e5bd02
+    killer: 1
+  - id: 6c396ee3bba7
+    killer: 1
+  - id: 6c838554e09b
+    killer: 1
+  - id: 6d8c470314c6
+    killer: 1
+  - id: 6e6fe86fa2ab
+    killer: 1
+  - id: 6e7075025847
+    killer: 1
+  - id: 6eea28974d04
+    killer: 1
+  - id: 6fbb10115b4c
+    killer: 1
+  - id: 705e69177728
+    killer: 1
+  - id: 7254dfd6a2ae
+    killer: 1
+  - id: 7320032b2f8b
+    killer: 1
+  - id: 7433420617c8
+    killer: 1
+  - id: 74903f4f23ee
+    killer: 1
+  - id: 74dfa9d7ab35
+    killer: 1
+  - id: 75db30bee7a7
+    killer: 1
+  - id: 75dc499148bf
+    killer: 1
+  - id: 75e10fb78d94
+    killer: 1
+  - id: 76ca5e55f1f1
+    killer: 1
+  - id: 783d2f301e98
+    killer: 1
+  - id: 78f0e61d4fa7
+    killer: 1
+  - id: 79818aa6a12d
+    killer: 1
+  - id: 7993c6baa248
+    killer: 1
+  - id: 79af7ed89834
+    killer: 1
+  - id: 79d7bdf52f08
+    killer: 1
+  - id: 79f7f63b30d4
+    killer: 1
+  - id: 79fb30c3d9aa
+    killer: 1
+  - id: 7a1aab0aaf09
+    killer: 1
+  - id: 7a7f99052dfd
+    killer: 1
+  - id: 7ad313786350
+    killer: 1
+  - id: 7ada9823df16
+    killer: 1
+  - id: 7b89b2154738
+    killer: 1
+  - id: 7dc52e1a1cf5
+    killer: 1
+  - id: 7e3f74fa2d5c
+    killer: 1
+  - id: 7e79d879fd43
+    killer: 1
+  - id: 7ef20372002f
+    killer: 1
+  - id: 7efdbbc6f254
+    killer: 1
+  - id: 7fc114090c74
+    killer: 1
+  - id: 81333d5cd24b
+    killer: 1
+  - id: 81b094aa9836
+    killer: 1
+  - id: 81d68b546850
+    killer: 1
+  - id: 82f20ca44cdf
+    killer: 1
+  - id: 835dc3596983
+    killer: 1
+  - id: 838d2cbdb5f2
+    killer: 1
+  - id: 849763f967df
+    killer: 1
+  - id: 851adf5249fe
+    killer: 1
+  - id: 867a20b2ee17
+    killer: 1
+  - id: 874001cb8c8d
+    killer: 1
+  - id: 876d0831f6ca
+    killer: 1
+  - id: 878f04112101
+    killer: 1
+  - id: 8844794cbf21
+    killer: 1
+  - id: 884e67bf83cc
+    killer: 1
+  - id: 896206c0d663
+    killer: 1
+  - id: 896b23c290a3
+    killer: 1
+  - id: 89b8a152416e
+    killer: 1
+  - id: 89dfb188ba2a
+    killer: 1
+  - id: 8a58c96e1fbe
+    killer: 1
+  - id: 8c108a2c00c5
+    killer: 1
+  - id: 8c5efa64c3c9
+    killer: 1
+  - id: 8c8aafa208dc
+    killer: 1
+  - id: 8ca5784c062d
+    killer: 1
+  - id: 8dcd3a0a0eee
+    killer: 1
+  - id: 8e9d38fcb8a4
+    killer: 1
+  - id: 8faa38318fd3
+    killer: 1
+  - id: 909063aca893
+    killer: 1
+  - id: 91d31e681400
+    killer: 1
+  - id: 924227e2044c
+    killer: 1
+  - id: 92d8c7996f2d
+    killer: 1
+  - id: 930653f1e50c
+    killer: 1
+  - id: 9336aa1b3a28
+    killer: 1
+  - id: 94a2234904d5
+    killer: 1
+  - id: 954b2f03787f
+    killer: 1
+  - id: 957456a59d73
+    killer: 1
+  - id: 979fda23cfa4
+    killer: 1
+  - id: 981b69547101
+    killer: 1
+  - id: 986c62f60fe1
+    killer: 1
+  - id: 997d27fb7dea
+    killer: 1
+  - id: 99bef834fee0
+    killer: 1
+  - id: 9a55c803339d
+    killer: 1
+  - id: 9a9e7b96a974
+    killer: 1
+  - id: 9b0e4445e640
+    killer: 1
+  - id: 9b2562591a3f
+    killer: 1
+  - id: 9c7c2f926cda
+    killer: 1
+  - id: 9ccef17c086a
+    killer: 1
+  - id: 9d136a031381
+    killer: 1
+  - id: 9d7abbfd8770
+    killer: 1
+  - id: 9d8e902d6d52
+    killer: 1
+  - id: 9da9280026f8
+    killer: 1
+  - id: 9dde049b119e
+    killer: 1
+  - id: 9e33b7ed7d7d
+    killer: 1
+  - id: 9e7ae3239739
+    killer: 1
+  - id: 9ec5969e8104
+    killer: 1
+  - id: 9f087fb3e911
+    killer: 1
+  - id: 9f15afed033a
+    killer: 1
+  - id: 9f7b3bad4598
+    killer: 1
+  - id: a024506ed214
+    killer: 1
+  - id: a0af9c9cca13
+    killer: 1
+  - id: a13caba7f842
+    killer: 1
+  - id: a1bf1edb9743
+    killer: 1
+  - id: a1c838e70b4d
+    killer: 1
+  - id: a22633216823
+    killer: 1
+  - id: a22c415ec980
+    killer: 1
+  - id: a315dbbcbd23
+    killer: 1
+  - id: a3c95f762f57
+    killer: 1
+  - id: a441e582a6a2
+    killer: 1
+  - id: a464fcd39e5e
+    killer: 1
+  - id: a49822468144
+    killer: 1
+  - id: a665aa3d23e9
+    killer: 1
+  - id: a66e750731e6
+    killer: 1
+  - id: a76bf9b89345
+    killer: 1
+  - id: a9cc66332766
+    killer: 1
+  - id: aa1556885cc2
+    killer: 1
+  - id: ab317b37f218
+    killer: 1
+  - id: ac4a45378902
+    killer: 1
+  - id: acd1970d34f2
+    killer: 1
+  - id: ad437391d7e5
+    killer: 1
+  - id: ade86ed80e6f
+    killer: 1
+  - id: aeb5d8c57ad5
+    killer: 1
+  - id: afb7750d097c
+    killer: 1
+  - id: b01e22cf751d
+    killer: 1
+  - id: b05044676d70
+    killer: 1
+  - id: b0d660dc6266
+    killer: 1
+  - id: b256cc362585
+    killer: 1
+  - id: b28536d61e07
+    killer: 1
+  - id: b4217131dc12
+    killer: 1
+  - id: b5103f2d3b21
+    killer: 1
+  - id: b5802a17e242
+    killer: 1
+  - id: b607751f91bd
+    killer: 0
+  - id: b69ee7bdb3b7
+    killer: 1
+  - id: b6dde82685ca
+    killer: 1
+  - id: b7efbe90e2d4
+    killer: 1
+  - id: b9633d4e3888
+    killer: 1
+  - id: b96af770cdaf
+    killer: 1
+  - id: ba9dbd57d7ea
+    killer: 1
+  - id: bbb4efd7a45b
+    killer: 1
+  - id: be5f4bec3306
+    killer: 1
+  - id: bef258faeb9f
+    killer: 1
+  - id: bf3d17d6ebf4
+    killer: 1
+  - id: bf40539c9728
+    killer: 1
+  - id: bfa3f04b0afa
+    killer: 1
+  - id: bfda14e5f337
+    killer: 1
+  - id: c05065cd08b6
+    killer: 1
+  - id: c09f3f2f8288
+    killer: 1
+  - id: c2b55fc23532
+    killer: 1
+  - id: c2e414bffaf2
+    killer: 1
+  - id: c482e48b21dd
+    killer: 1
+  - id: c4a0d905e60c
+    killer: 1
+  - id: c526c93fb21e
+    killer: 1
+  - id: c58c72a942c7
+    killer: 1
+  - id: c60df240e29f
+    killer: 1
+  - id: c641bfd0c765
+    killer: 1
+  - id: c75856410483
+    killer: 1
+  - id: c784f4a8e4e2
+    killer: 1
+  - id: c7a0d503d730
+    killer: 1
+  - id: c914251fbf8a
+    killer: 1
+  - id: c9a486d28737
+    killer: 1
+  - id: ca413cd4fde5
+    killer: 1
+  - id: cb706873dc6d
+    killer: 1
+  - id: cbca94374d36
+    killer: 1
+  - id: ccb905bf7d66
+    killer: 1
+  - id: cd43e341c225
+    killer: 1
+  - id: d0b58b899dbd
+    killer: 1
+  - id: d16e34f3cd17
+    killer: 1
+  - id: d18599434e16
+    killer: 1
+  - id: d3653da06184
+    killer: 1
+  - id: d3bf3dbc6e4c
+    killer: 1
+  - id: d45cbef43562
+    killer: 1
+  - id: d487aced3442
+    killer: 1
+  - id: d493076ce784
+    killer: 1
+  - id: d74894a217f8
+    killer: 1
+  - id: d8e2afbbfbe0
+    killer: 1
+  - id: d903faa8db38
+    killer: 1
+  - id: d999c774b4d4
+    killer: 1
+  - id: d9a753ac2d07
+    killer: 1
+  - id: da247b507d9f
+    killer: 1
+  - id: db11e3463cb3
+    killer: 1
+  - id: db895b0f2938
+    killer: 1
+  - id: dc1112ce08e0
+    killer: 1
+  - id: dc279cb49217
+    killer: 1
+  - id: dc840515123b
+    killer: 1
+  - id: dce4e4cb2ada
+    killer: 1
+  - id: dd06ff0c2137
+    killer: 1
+  - id: dd18377d566c
+    killer: 1
+  - id: dd2e7bbfc374
+    killer: 1
+  - id: dd6c2cb60a1b
+    killer: 1
+  - id: dd75eea0a7c2
+    killer: 1
+  - id: de0b84608081
+    killer: 1
+  - id: de891b3ccd3a
+    killer: 1
+  - id: dedadadc4fe6
+    killer: 1
+  - id: dfdef4e6ee78
+    killer: 1
+  - id: e05184d6080b
+    killer: 0
+  - id: e066ef017c99
+    killer: 1
+  - id: e2506526b44b
+    killer: 1
+  - id: e267e51745f7
+    killer: 1
+  - id: e284d79cb2e8
+    killer: 1
+  - id: e2a65eb86af1
+    killer: 1
+  - id: e3acc7ac6962
+    killer: 1
+  - id: e564f5ae4b80
+    killer: 1
+  - id: e56f187cc255
+    killer: 1
+  - id: e5ef7c78de8d
+    killer: 1
+  - id: e60c6bf1b067
+    killer: 1
+  - id: e7405937e023
+    killer: 1
+  - id: e78ed20b650b
+    killer: 1
+  - id: e8aeb312c3e8
+    killer: 1
+  - id: e98e6388e44a
+    killer: 1
+  - id: eb8e81827527
+    killer: 1
+  - id: ebc885e841dd
+    killer: 0
+  - id: ebeb0d005265
+    killer: 1
+  - id: ebeb33700f6d
+    killer: 1
+  - id: ebf70dbdf1f2
+    killer: 1
+  - id: edbd8ab5c5d0
+    killer: 1
+  - id: edc465a6a2a7
+    killer: 1
+  - id: ee1a54eec4de
+    killer: 1
+  - id: ee5f1aa2af16
+    killer: 1
+  - id: ee888f547105
+    killer: 1
+  - id: f022766b1da5
+    killer: 1
+  - id: f122677fc117
+    killer: 1
+  - id: f1594fdd6df9
+    killer: 1
+  - id: f165aeb02d8e
+    killer: 1
+  - id: f199b5ca4fe0
+    killer: 1
+  - id: f1c050003651
+    killer: 1
+  - id: f1c18e033b84
+    killer: 1
+  - id: f2021fe4d6e1
+    killer: 1
+  - id: f3653414f8cd
+    killer: 1
+  - id: f3abd2e1ffa5
+    killer: 1
+  - id: f484af46c972
+    killer: 1
+  - id: f4f21f54fc0f
+    killer: 1
+  - id: f5362ed4371e
+    killer: 1
+  - id: f58d8d2196a8
+    killer: 1
+  - id: f5a53a36b487
+    killer: 1
+  - id: f5ae6916c8fa
+    killer: 1
+  - id: f66be4ddf76e
+    killer: 1
+  - id: f67cd12d451a
+    killer: 1
+  - id: f701b266adbf
+    killer: 1
+  - id: f77e3ff835d1
+    killer: 1
+  - id: f81194240057
+    killer: 1
+  - id: fa34f2fca5e4
+    killer: 1
+  - id: faac959a47c8
+    killer: 1
+  - id: fac1b8c81e3f
+    killer: 1
+  - id: fbebbf25b6e8
+    killer: 1
+  - id: fc6ffa3dc224
+    killer: 1
+  - id: fccae387a13c
+    killer: 1
+  - id: fd076b0eea81
+    killer: 1
+  - id: ff8e9fd1c4d4
+    killer: 1
+- path: crates/upcheck-prost/src/lib.rs
+  killers:
+  - package: upcheck-prost
+    target: test:codegen
+    test: can_disable_validated_accessors
+  - package: upcheck-prost
+    target: test:codegen
+    test: roundtrips_descriptor_and_generates_invariants_and_accessors
+  - package: upcheck-prost
+    target: test:codegen
+    test: writes_generated_files_to_disk_and_handles_errors
+  mutants:
+  - id: 01cd1b330885
+    killer: 2
+  - id: 0217bce25bf0
+    killer: 0
+  - id: 074a6482eba8
+    killer: 2
+  - id: 08d006792e52
+    killer: 1
+  - id: 0a354c7e12e1
+    killer: 2
+  - id: 2212285f0580
+    killer: 2
+  - id: 2c70425bce4a
+    killer: 1
+  - id: 3da8ee64cc5c
+    killer: 2
+  - id: 3e6d6472a5a8
+    killer: 1
+  - id: 3fd6eb0fe31d
+    killer: 2
+  - id: 49825d178218
+    killer: 2
+  - id: 51ef9b21ce7e
+    killer: 2
+  - id: 77636b4e1b05
+    killer: 1
+  - id: 8393e8bb1318
+    killer: 2
+  - id: 8cfe5db84bcd
+    killer: 1
+  - id: 8f2c6a833fb2
+    killer: 2
+  - id: 9912cf60d659
+    killer: 0
+  - id: 9e26e079aea7
+    killer: 1
+  - id: a342190e5d5a
+    killer: 0
+  - id: c401d1138db8
+    killer: 0
+  - id: cb84a5d7cb71
+    killer: 2
+  - id: d2ae8ff48d7f
+    killer: 2
+  - id: d6c646a89e9f
+    killer: 1
+  - id: e637a5088602
+    killer: 2
+  - id: f10de07a0c2f
+    killer: 2
+generalized:
+  version: 3
+  killers:
+  - package: upcheck
+    target: test:serde
+    test: refined_named_serde_roundtrips_and_rejects_invalid
+  - package: upcheck
+    target: test:serde
+    test: validated_serde_roundtrips_and_rejects_invalid
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: all_mode_entry_points
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: contract_trait_def_and_impl
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: error_diagnostics
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: expand_options_disable_debug_and_log
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: free_fn_generics_mut_ref_unsafe_async_trailing_comma
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: impl_block_invariants_and_drop
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: method_and_special_body_shapes
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: refined_struct_with_and_without_message
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: requires_and_ensures_free_fn
+  - package: upcheck-macros-impl
+    target: test:snapshots
+    test: unsafe_requires_free_fn_method_and_overrides
+  - package: upcheck-prost
+    target: test:codegen
+    test: can_disable_validated_accessors
+  - package: upcheck-prost
+    target: test:codegen
+    test: roundtrips_descriptor_and_generates_invariants_and_accessors
+  - package: upcheck-prost
+    target: test:codegen
+    test: writes_generated_files_to_disk_and_handles_errors
+  binaryIdentities:
+  - package: upcheck
+    target: test:serde
+  - package: upcheck-macros-impl
+    target: test:snapshots
+  - package: upcheck-prost
+    target: test:codegen
+  items:
+  - file: crates/upcheck/src/lib.rs
+    item: <Validated<T> as serde::Deserialize<'de>>::deserialize
+    candidates:
+    - candidate: 1
+      seeds: 1
+      hits: 1
+      misses: 0
+      measuredMs: 63
+      samples: 1
+      order: 17
+  - file: crates/upcheck/src/lib.rs
+    item: <Violation as Display>::fmt
+    candidates:
+    - candidate: 0
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 373
+      samples: 2
+      order: 9
+  - file: crates/upcheck/src/lib.rs
+    item: Validated<T>::try_new
+    candidates:
+    - candidate: 1
+      seeds: 1
+      hits: 10
+      misses: 0
+      measuredMs: 1575
+      samples: 10
+      order: 2
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: build_body_call
+    candidates:
+    - candidate: 10
+      seeds: 1
+      hits: 8
+      misses: 14
+      measuredMs: 2582
+      samples: 22
+      order: 101
+    - candidate: 8
+      seeds: 1
+      hits: 41
+      misses: 0
+      measuredMs: 7128
+      samples: 41
+      order: 112
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: build_nested_fn_call
+    candidates:
+    - candidate: 10
+      seeds: 1
+      hits: 20
+      misses: 1
+      measuredMs: 3203
+      samples: 21
+      order: 194
+    - candidate: 6
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 528
+      samples: 2
+      order: 236
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: build_turbofish
+    candidates:
+    - candidate: 6
+      seeds: 1
+      hits: 11
+      misses: 3
+      measuredMs: 2328
+      samples: 14
+      order: 196
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: classify_constructor_return
+    candidates:
+    - candidate: 7
+      seeds: 1
+      hits: 65
+      misses: 0
+      measuredMs: 10304
+      samples: 65
+      order: 76
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: classify_receiver
+    candidates:
+    - candidate: 7
+      seeds: 1
+      hits: 28
+      misses: 0
+      measuredMs: 5636
+      samples: 28
+      order: 260
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: collect_nested_fn_args
+    candidates:
+    - candidate: 2
+      seeds: 1
+      hits: 17
+      misses: 4
+      measuredMs: 3214
+      samples: 21
+      order: 103
+    - candidate: 7
+      seeds: 1
+      hits: 17
+      misses: 8
+      measuredMs: 4454
+      samples: 25
+      order: 114
+    - candidate: 8
+      seeds: 1
+      hits: 2
+      misses: 2
+      measuredMs: 764
+      samples: 4
+      order: 128
+    - candidate: 6
+      seeds: 1
+      hits: 4
+      misses: 0
+      measuredMs: 826
+      samples: 4
+      order: 161
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: contains_impl_trait
+    candidates:
+    - candidate: 8
+      seeds: 1
+      hits: 14
+      misses: 0
+      measuredMs: 2586
+      samples: 14
+      order: 184
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: contains_impl_trait::<ImplTraitFinder as VisitMut>::visit_type_impl_trait_mut
+    candidates:
+    - candidate: 8
+      seeds: 1
+      hits: 8
+      misses: 0
+      measuredMs: 2323
+      samples: 8
+      order: 191
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: contains_self_type
+    candidates:
+    - candidate: 7
+      seeds: 1
+      hits: 8
+      misses: 11
+      measuredMs: 3040
+      samples: 19
+      order: 187
+    - candidate: 2
+      seeds: 1
+      hits: 14
+      misses: 6
+      measuredMs: 2984
+      samples: 20
+      order: 220
+    - candidate: 8
+      seeds: 1
+      hits: 4
+      misses: 2
+      measuredMs: 999
+      samples: 6
+      order: 275
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: contains_self_type::<SelfFinder as VisitMut>::visit_ident_mut
+    candidates:
+    - candidate: 7
+      seeds: 1
+      hits: 17
+      misses: 3
+      measuredMs: 3374
+      samples: 20
+      order: 178
+    - candidate: 2
+      seeds: 1
+      hits: 8
+      misses: 0
+      measuredMs: 1728
+      samples: 8
+      order: 226
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: emit_check
+    candidates:
+    - candidate: 10
+      seeds: 1
+      hits: 8
+      misses: 2
+      measuredMs: 1538
+      samples: 10
+      order: 189
+    - candidate: 5
+      seeds: 1
+      hits: 5
+      misses: 0
+      measuredMs: 1140
+      samples: 5
+      order: 211
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: emit_constructor_exit_invariant
+    candidates:
+    - candidate: 7
+      seeds: 1
+      hits: 23
+      misses: 2
+      measuredMs: 4638
+      samples: 25
+      order: 202
+    - candidate: 5
+      seeds: 1
+      hits: 1
+      misses: 0
+      measuredMs: 164
+      samples: 1
+      order: 503
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: emit_invariant_checks
+    candidates:
+    - candidate: 7
+      seeds: 1
+      hits: 65
+      misses: 2
+      measuredMs: 11564
+      samples: 67
+      order: 2
+    - candidate: 5
+      seeds: 1
+      hits: 1
+      misses: 0
+      measuredMs: 129
+      samples: 1
+      order: 506
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: expand_contract
+    candidates:
+    - candidate: 5
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 452
+      samples: 2
+      order: 264
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: expand_contract_inner
+    candidates:
+    - candidate: 5
+      seeds: 1
+      hits: 11
+      misses: 5
+      measuredMs: 3066
+      samples: 16
+      order: 180
+    - candidate: 4
+      seeds: 1
+      hits: 15
+      misses: 4
+      measuredMs: 3029
+      samples: 19
+      order: 200
+    - candidate: 8
+      seeds: 1
+      hits: 1
+      misses: 0
+      measuredMs: 171
+      samples: 1
+      order: 498
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: expand_function
+    candidates:
+    - candidate: 2
+      seeds: 1
+      hits: 44
+      misses: 25
+      measuredMs: 9204
+      samples: 69
+      order: 4
+    - candidate: 7
+      seeds: 1
+      hits: 23
+      misses: 13
+      measuredMs: 5161
+      samples: 36
+      order: 8
+    - candidate: 5
+      seeds: 1
+      hits: 2
+      misses: 7
+      measuredMs: 1232
+      samples: 9
+      order: 12
+    - candidate: 11
+      seeds: 1
+      hits: 39
+      misses: 11
+      measuredMs: 7624
+      samples: 50
+      order: 15
+    - candidate: 4
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 321
+      samples: 2
+      order: 42
+    - candidate: 6
+      seeds: 1
+      hits: 4
+      misses: 0
+      measuredMs: 791
+      samples: 4
+      order: 44
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: expand_impl_invariants
+    candidates:
+    - candidate: 5
+      seeds: 1
+      hits: 8
+      misses: 12
+      measuredMs: 3040
+      samples: 20
+      order: 99
+    - candidate: 4
+      seeds: 1
+      hits: 22
+      misses: 12
+      measuredMs: 3116
+      samples: 34
+      order: 117
+    - candidate: 7
+      seeds: 1
+      hits: 17
+      misses: 6
+      measuredMs: 3768
+      samples: 23
+      order: 132
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: extract_inline_attr
+    candidates:
+    - candidate: 10
+      seeds: 1
+      hits: 29
+      misses: 1
+      measuredMs: 5234
+      samples: 30
+      order: 106
+    - candidate: 2
+      seeds: 1
+      hits: 5
+      misses: 4
+      measuredMs: 1123
+      samples: 9
+      order: 119
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    item: prepend_body_assumes
+    candidates:
+    - candidate: 11
+      seeds: 1
+      hits: 5
+      misses: 2
+      measuredMs: 1172
+      samples: 7
+      order: 262
+  - file: crates/upcheck-macros-impl/src/lib.rs
+    item: expand_contract_trait_with_options
+    candidates:
+    - candidate: 3
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 363
+      samples: 2
+      order: 6
+  - file: crates/upcheck-macros-impl/src/lib.rs
+    item: expand_contract_with_options
+    candidates:
+    - candidate: 5
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 374
+      samples: 2
+      order: 2
+  - file: crates/upcheck-macros-impl/src/lib.rs
+    item: refined_with_serde
+    candidates:
+    - candidate: 9
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 475
+      samples: 2
+      order: 4
+  - file: crates/upcheck-macros-impl/src/parse.rs
+    item: <ContractArgs as Parse>::parse
+    candidates:
+    - candidate: 4
+      seeds: 1
+      hits: 8
+      misses: 11
+      measuredMs: 1589
+      samples: 19
+      order: 53
+    - candidate: 6
+      seeds: 1
+      hits: 8
+      misses: 8
+      measuredMs: 2096
+      samples: 16
+      order: 64
+    - candidate: 9
+      seeds: 1
+      hits: 4
+      misses: 4
+      measuredMs: 1464
+      samples: 8
+      order: 79
+  - file: crates/upcheck-macros-impl/src/parse.rs
+    item: <OldExtractor as VisitMut>::visit_expr_mut
+    candidates:
+    - candidate: 3
+      seeds: 1
+      hits: 29
+      misses: 9
+      measuredMs: 5991
+      samples: 38
+      order: 4
+    - candidate: 10
+      seeds: 1
+      hits: 4
+      misses: 6
+      measuredMs: 1114
+      samples: 10
+      order: 36
+    - candidate: 4
+      seeds: 1
+      hits: 8
+      misses: 2
+      measuredMs: 1446
+      samples: 10
+      order: 45
+  - file: crates/upcheck-macros-impl/src/parse.rs
+    item: classify_attr_path
+    candidates:
+    - candidate: 2
+      seeds: 1
+      hits: 38
+      misses: 7
+      measuredMs: 6717
+      samples: 45
+      order: 2
+    - candidate: 3
+      seeds: 1
+      hits: 16
+      misses: 16
+      measuredMs: 4299
+      samples: 32
+      order: 9
+    - candidate: 11
+      seeds: 1
+      hits: 4
+      misses: 3
+      measuredMs: 1225
+      samples: 7
+      order: 15
+  - file: crates/upcheck-macros-impl/src/parse.rs
+    item: expr_display
+    candidates:
+    - candidate: 2
+      seeds: 1
+      hits: 5
+      misses: 0
+      measuredMs: 840
+      samples: 5
+      order: 91
+  - file: crates/upcheck-macros-impl/src/parse.rs
+    item: extract_contract_attrs
+    candidates:
+    - candidate: 2
+      seeds: 1
+      hits: 20
+      misses: 2
+      measuredMs: 4186
+      samples: 22
+      order: 60
+    - candidate: 4
+      seeds: 1
+      hits: 1
+      misses: 0
+      measuredMs: 165
+      samples: 1
+      order: 161
+  - file: crates/upcheck-macros-impl/src/parse.rs
+    item: extract_old_captures
+    candidates:
+    - candidate: 3
+      seeds: 1
+      hits: 5
+      misses: 3
+      measuredMs: 1074
+      samples: 8
+      order: 85
+    - candidate: 4
+      seeds: 1
+      hits: 2
+      misses: 1
+      measuredMs: 378
+      samples: 3
+      order: 93
+    - candidate: 8
+      seeds: 1
+      hits: 1
+      misses: 0
+      measuredMs: 69
+      samples: 1
+      order: 165
+  - file: crates/upcheck-macros-impl/src/parse.rs
+    item: replace_self_ident
+    candidates:
+    - candidate: 7
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 601
+      samples: 2
+      order: 87
+  - file: crates/upcheck-macros-impl/src/parse.rs
+    item: replace_self_ident::<SelfReplacer<'_> as VisitMut>::visit_ident_mut
+    candidates:
+    - candidate: 7
+      seeds: 1
+      hits: 23
+      misses: 0
+      measuredMs: 3610
+      samples: 23
+      order: 55
+  - file: crates/upcheck-macros-impl/src/refined.rs
+    item: <RefinedAttr as Parse>::parse
+    candidates:
+    - candidate: 9
+      seeds: 1
+      hits: 35
+      misses: 19
+      measuredMs: 8303
+      samples: 54
+      order: 4
+    - candidate: 4
+      seeds: 1
+      hits: 2
+      misses: 12
+      measuredMs: 1246
+      samples: 14
+      order: 61
+  - file: crates/upcheck-macros-impl/src/refined.rs
+    item: classify_refined_struct
+    candidates:
+    - candidate: 9
+      seeds: 1
+      hits: 11
+      misses: 3
+      measuredMs: 2083
+      samples: 14
+      order: 31
+    - candidate: 4
+      seeds: 1
+      hits: 8
+      misses: 0
+      measuredMs: 989
+      samples: 8
+      order: 38
+  - file: crates/upcheck-macros-impl/src/refined.rs
+    item: de_generics
+    candidates:
+    - candidate: 9
+      seeds: 1
+      hits: 11
+      misses: 0
+      measuredMs: 1873
+      samples: 11
+      order: 33
+  - file: crates/upcheck-macros-impl/src/refined.rs
+    item: expand_refined
+    candidates:
+    - candidate: 9
+      seeds: 1
+      hits: 5
+      misses: 0
+      measuredMs: 1398
+      samples: 5
+      order: 45
+  - file: crates/upcheck-macros-impl/src/refined.rs
+    item: expand_refined_inner
+    candidates:
+    - candidate: 9
+      seeds: 1
+      hits: 47
+      misses: 4
+      measuredMs: 7573
+      samples: 51
+      order: 2
+    - candidate: 4
+      seeds: 1
+      hits: 7
+      misses: 1
+      measuredMs: 1114
+      samples: 8
+      order: 7
+  - file: crates/upcheck-macros-impl/src/refined.rs
+    item: with_extra_where
+    candidates:
+    - candidate: 9
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 295
+      samples: 2
+      order: 48
+  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+    item: build_trait_forward_call
+    candidates:
+    - candidate: 3
+      seeds: 1
+      hits: 50
+      misses: 0
+      measuredMs: 8233
+      samples: 50
+      order: 25
+  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+    item: collect_trait_checks
+    candidates:
+    - candidate: 3
+      seeds: 1
+      hits: 62
+      misses: 2
+      measuredMs: 10591
+      samples: 64
+      order: 2
+    - candidate: 4
+      seeds: 1
+      hits: 1
+      misses: 0
+      measuredMs: 151
+      samples: 1
+      order: 154
+  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+    item: expand_contract_trait
+    candidates:
+    - candidate: 3
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 433
+      samples: 2
+      order: 80
+  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+    item: expand_contract_trait_inner
+    candidates:
+    - candidate: 3
+      seeds: 1
+      hits: 11
+      misses: 5
+      measuredMs: 2540
+      samples: 16
+      order: 62
+    - candidate: 4
+      seeds: 1
+      hits: 14
+      misses: 0
+      measuredMs: 1999
+      samples: 14
+      order: 65
+  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+    item: expand_trait_def
+    candidates:
+    - candidate: 3
+      seeds: 1
+      hits: 14
+      misses: 7
+      measuredMs: 3477
+      samples: 21
+      order: 29
+    - candidate: 4
+      seeds: 1
+      hits: 1
+      misses: 0
+      measuredMs: 104
+      samples: 1
+      order: 156
+  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+    item: expand_trait_impl
+    candidates:
+    - candidate: 4
+      seeds: 1
+      hits: 11
+      misses: 1
+      measuredMs: 1198
+      samples: 12
+      order: 60
+    - candidate: 3
+      seeds: 1
+      hits: 8
+      misses: 2
+      measuredMs: 1609
+      samples: 10
+      order: 67
+  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+    item: expand_trait_method
+    candidates:
+    - candidate: 3
+      seeds: 1
+      hits: 26
+      misses: 7
+      measuredMs: 5438
+      samples: 33
+      order: 27
+    - candidate: 4
+      seeds: 1
+      hits: 3
+      misses: 2
+      measuredMs: 411
+      samples: 5
+      order: 151
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: build_field_checks
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 107
+      misses: 23
+      measuredMs: 18689
+      samples: 130
+      order: 8
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: build_validated_accessor
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 121
+      misses: 46
+      measuredMs: 23687
+      samples: 167
+      order: 2
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: collect_bool_checks
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 3
+      misses: 0
+      measuredMs: 528
+      samples: 3
+      order: 706
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: collect_bytes_checks
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 41
+      misses: 0
+      measuredMs: 7089
+      samples: 41
+      order: 691
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: collect_double_checks
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 41
+      misses: 0
+      measuredMs: 8270
+      samples: 41
+      order: 695
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: collect_float_checks
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 41
+      misses: 0
+      measuredMs: 7744
+      samples: 41
+      order: 689
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: collect_int_checks
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 52
+      misses: 10
+      measuredMs: 9429
+      samples: 62
+      order: 150
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: collect_map_checks
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 56
+      misses: 12
+      measuredMs: 10119
+      samples: 68
+      order: 117
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: collect_repeated_checks
+    candidates:
+    - candidate: 14
+      seeds: 1
+      hits: 0
+      misses: 7
+      measuredMs: 622
+      samples: 7
+      order: 430
+    - candidate: 13
+      seeds: 1
+      hits: 34
+      misses: 1
+      measuredMs: 5800
+      samples: 35
+      order: 710
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: collect_string_checks
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 53
+      misses: 24
+      measuredMs: 10805
+      samples: 77
+      order: 6
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: collect_value_checks
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 45
+      misses: 17
+      measuredMs: 8920
+      samples: 62
+      order: 152
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: emit_message
+    candidates:
+    - candidate: 12
+      seeds: 1
+      hits: 4
+      misses: 38
+      measuredMs: 3624
+      samples: 42
+      order: 4
+    - candidate: 13
+      seeds: 1
+      hits: 172
+      misses: 38
+      measuredMs: 30511
+      samples: 210
+      order: 11
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: generate_packages
+    candidates:
+    - candidate: 12
+      seeds: 1
+      hits: 5
+      misses: 6
+      measuredMs: 1293
+      samples: 11
+      order: 214
+    - candidate: 13
+      seeds: 1
+      hits: 21
+      misses: 0
+      measuredMs: 3204
+      samples: 21
+      order: 222
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: is_prost_optional
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 71
+      misses: 0
+      measuredMs: 11519
+      samples: 71
+      order: 115
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: to_pascal_case
+    candidates:
+    - candidate: 12
+      seeds: 1
+      hits: 8
+      misses: 5
+      measuredMs: 958
+      samples: 13
+      order: 207
+    - candidate: 13
+      seeds: 1
+      hits: 49
+      misses: 3
+      measuredMs: 7110
+      samples: 52
+      order: 220
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: to_rust_ident
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 14
+      misses: 0
+      measuredMs: 1943
+      samples: 14
+      order: 211
+  - file: crates/upcheck-prost/src/codegen.rs
+    item: to_snake_case
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 50
+      misses: 6
+      measuredMs: 7765
+      samples: 56
+      order: 146
+  - file: crates/upcheck-prost/src/lib.rs
+    item: <Config as Default>::default
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 3
+      misses: 0
+      measuredMs: 318
+      samples: 3
+      order: 59
+  - file: crates/upcheck-prost/src/lib.rs
+    item: <Error as Display>::fmt
+    candidates:
+    - candidate: 14
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 469
+      samples: 2
+      order: 24
+  - file: crates/upcheck-prost/src/lib.rs
+    item: <Error as core::error::Error>::source
+    candidates:
+    - candidate: 14
+      seeds: 1
+      hits: 8
+      misses: 0
+      measuredMs: 1054
+      samples: 8
+      order: 4
+  - file: crates/upcheck-prost/src/lib.rs
+    item: Config::generate_from_descriptor_bytes
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 5
+      misses: 1
+      measuredMs: 540
+      samples: 6
+      order: 17
+    - candidate: 14
+      seeds: 1
+      hits: 2
+      misses: 0
+      measuredMs: 290
+      samples: 2
+      order: 28
+  - file: crates/upcheck-prost/src/lib.rs
+    item: Config::generate_from_descriptor_file
+    candidates:
+    - candidate: 14
+      seeds: 1
+      hits: 24
+      misses: 5
+      measuredMs: 2775
+      samples: 29
+      order: 2
+  - file: crates/upcheck-prost/src/lib.rs
+    item: Config::generate_from_descriptor_set
+    candidates:
+    - candidate: 12
+      seeds: 1
+      hits: 5
+      misses: 0
+      measuredMs: 592
+      samples: 5
+      order: 21
+  - file: crates/upcheck-prost/src/lib.rs
+    item: Config::new
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 0
+      misses: 6
+      measuredMs: 492
+      samples: 6
+      order: 30
+    - candidate: 12
+      seeds: 1
+      hits: 4
+      misses: 4
+      measuredMs: 860
+      samples: 8
+      order: 32
+  - file: crates/upcheck-prost/src/lib.rs
+    item: Config::upcheck_path
+    candidates:
+    - candidate: 13
+      seeds: 1
+      hits: 5
+      misses: 0
+      measuredMs: 791
+      samples: 5
+      order: 19
+  binaries:
+  - file: crates/upcheck/src/lib.rs
+    candidates:
+    - candidate: 0
+      seeds: 1
+      hits: 1
+      misses: 0
+      measuredMs: 65
+      samples: 1
+      order: 2
+  - file: crates/upcheck-macros-impl/src/expand.rs
+    candidates:
+    - candidate: 1
+      seeds: 1
+      hits: 0
+      misses: 0
+      measuredMs: 0
+      samples: 0
+      order: 2
+  - file: crates/upcheck-macros-impl/src/lib.rs
+    candidates:
+    - candidate: 1
+      seeds: 1
+      hits: 0
+      misses: 0
+      measuredMs: 0
+      samples: 0
+      order: 2
+  - file: crates/upcheck-macros-impl/src/parse.rs
+    candidates:
+    - candidate: 1
+      seeds: 1
+      hits: 0
+      misses: 0
+      measuredMs: 0
+      samples: 0
+      order: 2
+  - file: crates/upcheck-macros-impl/src/refined.rs
+    candidates:
+    - candidate: 1
+      seeds: 1
+      hits: 0
+      misses: 0
+      measuredMs: 0
+      samples: 0
+      order: 2
+  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+    candidates:
+    - candidate: 1
+      seeds: 1
+      hits: 0
+      misses: 0
+      measuredMs: 0
+      samples: 0
+      order: 2
+  - file: crates/upcheck-prost/src/codegen.rs
+    candidates:
+    - candidate: 2
+      seeds: 1
+      hits: 0
+      misses: 0
+      measuredMs: 0
+      samples: 0
+      order: 2
+  - file: crates/upcheck-prost/src/lib.rs
+    candidates:
+    - candidate: 2
+      seeds: 1
+      hits: 0
+      misses: 0
+      measuredMs: 0
+      samples: 0
+      order: 2
+  testSets: []
+  reach: []

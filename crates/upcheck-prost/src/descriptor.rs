@@ -56,6 +56,34 @@ pub struct MessageOptions {
     /// Whether this message is a synthetic map entry.
     #[prost(bool, optional, tag = "7")]
     pub map_entry: Option<bool>,
+    /// `buf.validate.message` extension (`tag = 1159`).
+    #[prost(message, optional, tag = "1159")]
+    pub buf_validate: Option<MessageRules>,
+}
+
+/// `buf.validate.MessageRules` (extension `1159` on `google.protobuf.MessageOptions`).
+#[derive(Clone, PartialEq, Message)]
+pub struct MessageRules {
+    /// Whether message-level validation is disabled.
+    #[prost(bool, optional, tag = "1")]
+    pub disabled: Option<bool>,
+    /// Message-level CEL expressions.
+    #[prost(message, repeated, tag = "3")]
+    pub cel: Vec<CelRule>,
+}
+
+/// `buf.validate.Rule` (CEL expression rule).
+#[derive(Clone, PartialEq, Message)]
+pub struct CelRule {
+    /// Rule identifier.
+    #[prost(string, optional, tag = "1")]
+    pub id: Option<String>,
+    /// Failure message.
+    #[prost(string, optional, tag = "2")]
+    pub message: Option<String>,
+    /// CEL expression.
+    #[prost(string, optional, tag = "3")]
+    pub expression: Option<String>,
 }
 
 /// Subset of `google.protobuf.FieldDescriptorProto`.
@@ -95,21 +123,49 @@ pub struct FieldOptions {
 /// `buf.validate.FieldRules` (extension `1159` on `google.protobuf.FieldOptions`).
 #[derive(Clone, PartialEq, Message)]
 pub struct FieldRules {
+    /// Field-level CEL expressions (unsupported by static Rust codegen).
+    #[prost(message, repeated, tag = "23")]
+    pub cel: Vec<CelRule>,
     /// Whether the field must be present / non-default.
     #[prost(bool, optional, tag = "25")]
     pub required: Option<bool>,
+    /// `buf.validate.Ignore` policy (unsupported by static Rust codegen).
+    #[prost(int32, optional, tag = "27")]
+    pub ignore: Option<i32>,
     /// Type-specific validation rules.
-    #[prost(oneof = "field_rules::Type", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19")]
+    #[prost(
+        oneof = "field_rules::Type",
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22"
+    )]
     pub r#type: Option<field_rules::Type>,
 }
+
+/// Placeholder for unsupported `buf.validate.EnumRules`.
+#[derive(Clone, PartialEq, Message)]
+pub struct EnumRules {
+    /// Exact constant enum value.
+    #[prost(int32, optional, tag = "1")]
+    pub r#const: Option<i32>,
+    /// Whether only defined enum values are allowed.
+    #[prost(bool, optional, tag = "2")]
+    pub defined_only: Option<bool>,
+}
+
+/// Placeholder for unsupported well-known type rules (`AnyRules`, `DurationRules`, `TimestampRules`).
+#[expect(
+    clippy::empty_structs_with_brackets,
+    reason = "prost::Message derive requires braced struct syntax"
+)]
+#[derive(Clone, PartialEq, Message)]
+pub struct UnsupportedTypeRules {}
 
 /// Nested oneof types for [`FieldRules`].
 pub mod field_rules {
     use prost::Oneof;
 
     use super::{
-        BoolRules, BytesRules, DoubleRules, Fixed32Rules, Fixed64Rules, FloatRules, Int32Rules, Int64Rules, MapRules, RepeatedRules,
-        SFixed32Rules, SFixed64Rules, SInt32Rules, SInt64Rules, StringRules, UInt32Rules, UInt64Rules,
+        BoolRules, BytesRules, DoubleRules, EnumRules, Fixed32Rules, Fixed64Rules, FloatRules, Int32Rules, Int64Rules, MapRules,
+        RepeatedRules, SFixed32Rules, SFixed64Rules, SInt32Rules, SInt64Rules, StringRules, UInt32Rules, UInt64Rules, UnsupportedTypeRules,
     };
 
     /// Type-specific `buf.validate.FieldRules` variant.
@@ -160,12 +216,24 @@ pub mod field_rules {
         /// Rules for `bytes` fields.
         #[prost(message, tag = "15")]
         Bytes(BytesRules),
+        /// Rules for `enum` fields (unsupported).
+        #[prost(message, tag = "16")]
+        Enum(EnumRules),
         /// Rules for `repeated` fields.
         #[prost(message, tag = "18")]
         Repeated(Box<RepeatedRules>),
         /// Rules for `map` fields.
         #[prost(message, tag = "19")]
         Map(Box<MapRules>),
+        /// Rules for `google.protobuf.Any` fields (unsupported).
+        #[prost(message, tag = "20")]
+        Any(UnsupportedTypeRules),
+        /// Rules for `google.protobuf.Duration` fields (unsupported).
+        #[prost(message, tag = "21")]
+        Duration(UnsupportedTypeRules),
+        /// Rules for `google.protobuf.Timestamp` fields (unsupported).
+        #[prost(message, tag = "22")]
+        Timestamp(UnsupportedTypeRules),
     }
 }
 
@@ -298,6 +366,9 @@ pub struct StringRules {
     /// Maximum UTF-8 byte length.
     #[prost(uint64, optional, tag = "5")]
     pub max_bytes: Option<u64>,
+    /// Regex pattern (unsupported by static Rust codegen).
+    #[prost(string, optional, tag = "6")]
+    pub pattern: Option<String>,
     /// Required prefix.
     #[prost(string, optional, tag = "7")]
     pub prefix: Option<String>,
@@ -313,15 +384,48 @@ pub struct StringRules {
     /// Disallowed string values.
     #[prost(string, repeated, tag = "11")]
     pub not_in: Vec<String>,
+    /// Email format check (unsupported).
+    #[prost(bool, optional, tag = "12")]
+    pub email: Option<bool>,
+    /// Hostname format check (unsupported).
+    #[prost(bool, optional, tag = "13")]
+    pub hostname: Option<bool>,
+    /// IP address format check (unsupported).
+    #[prost(bool, optional, tag = "14")]
+    pub ip: Option<bool>,
+    /// IPv4 address format check (unsupported).
+    #[prost(bool, optional, tag = "15")]
+    pub ipv4: Option<bool>,
+    /// IPv6 address format check (unsupported).
+    #[prost(bool, optional, tag = "16")]
+    pub ipv6: Option<bool>,
+    /// URI format check (unsupported).
+    #[prost(bool, optional, tag = "17")]
+    pub uri: Option<bool>,
+    /// URI reference format check (unsupported).
+    #[prost(bool, optional, tag = "18")]
+    pub uri_ref: Option<bool>,
     /// Exact Unicode scalar value count.
     #[prost(uint64, optional, tag = "19")]
     pub len: Option<u64>,
     /// Exact UTF-8 byte length.
     #[prost(uint64, optional, tag = "20")]
     pub len_bytes: Option<u64>,
+    /// Address format check (unsupported).
+    #[prost(bool, optional, tag = "21")]
+    pub address: Option<bool>,
+    /// UUID format check (unsupported).
+    #[prost(bool, optional, tag = "22")]
+    pub uuid: Option<bool>,
     /// Disallowed substring.
     #[prost(string, optional, tag = "23")]
     pub not_contains: Option<String>,
+    /// Well-known regex format (unsupported).
+    #[prost(int32, optional, tag = "24")]
+    pub well_known_regex: Option<i32>,
+    /// Trimmed UUID format check (unsupported).
+    #[prost(bool, optional, tag = "33")]
+    pub tuuid: Option<bool>,
 }
 
 /// `buf.validate.BytesRules`.
@@ -340,6 +444,9 @@ pub struct BytesRules {
     /// Maximum byte length.
     #[prost(uint64, optional, tag = "3")]
     pub max_len: Option<u64>,
+    /// Regex pattern (unsupported).
+    #[prost(string, optional, tag = "4")]
+    pub pattern: Option<String>,
     /// Required byte prefix.
     #[prost(bytes = "vec", optional, tag = "5")]
     pub prefix: Option<Vec<u8>>,
@@ -352,9 +459,21 @@ pub struct BytesRules {
     /// Disallowed byte sequences.
     #[prost(bytes = "vec", repeated, tag = "9")]
     pub not_in: Vec<Vec<u8>>,
+    /// IP bytes check (unsupported).
+    #[prost(bool, optional, tag = "10")]
+    pub ip: Option<bool>,
+    /// IPv4 bytes check (unsupported).
+    #[prost(bool, optional, tag = "11")]
+    pub ipv4: Option<bool>,
+    /// IPv6 bytes check (unsupported).
+    #[prost(bool, optional, tag = "12")]
+    pub ipv6: Option<bool>,
     /// Exact byte length.
     #[prost(uint64, optional, tag = "13")]
     pub len: Option<u64>,
+    /// UUID bytes check (unsupported).
+    #[prost(bool, optional, tag = "14")]
+    pub uuid: Option<bool>,
 }
 
 /// `buf.validate.RepeatedRules`.

@@ -3,8 +3,17 @@ source: crates/upcheck-macros-impl/tests/snapshots.rs
 expression: render_expansion(&out_disabled)
 ---
 pub trait Simple {
+    ///
+    /// # Contracts
+    ///
+    /// This function requires:
+    ///
+    /// - `x > 0`
     #[inline(always)]
-    #[allow(clippy::inline_always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists trait contract check into the call site for optimizer elimination"
+    )]
     fn f(&self, x: i32) -> i32 {
         self.__upcheck_trait_f(x)
     }
