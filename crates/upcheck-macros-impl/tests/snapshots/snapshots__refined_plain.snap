@@ -1,0 +1,74 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_plain)
+---
+pub struct Percentage<T: PartialOrd<u8>>(T);
+impl<T: PartialOrd<u8>> ::upcheck::Invariant for Percentage<T> {
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    fn is_valid(&self) -> bool {
+        self.0 <= 100
+    }
+}
+impl<T: PartialOrd<u8>> Percentage<T> {
+    /// Attempts to construct a validated instance, returning a [`::upcheck::Violation`]
+    /// if the refinement invariant does not hold.
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    pub fn try_new(value: T) -> ::core::result::Result<Self, ::upcheck::Violation> {
+        let candidate = Self(value);
+        if <Self as ::upcheck::Invariant>::is_valid(&candidate) {
+            ::core::result::Result::Ok(candidate)
+        } else {
+            ::core::result::Result::Err(
+                ::upcheck::Violation::new(
+                    "Percentage",
+                    "self . 0 <= 100",
+                    ::core::option::Option::None,
+                ),
+            )
+        }
+    }
+    /// Constructs a validated instance, panicking at the call site if the refinement
+    /// invariant does not hold.
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    pub fn new(value: T) -> Self {
+        let candidate = Self(value);
+        ::core::assert!(
+            < Self as ::upcheck::Invariant > ::is_valid(& candidate),
+            "Invariant of `Percentage` violated: self . 0 <= 100"
+        );
+        candidate
+    }
+    /// Returns a shared reference to the inner value.
+    #[inline]
+    pub const fn get(&self) -> &T {
+        &self.0
+    }
+    /// Consumes the wrapper and returns the inner value.
+    #[inline]
+    pub fn into_inner(self) -> T {
+        self.0
+    }
+}
+impl<T: PartialOrd<u8>> ::core::convert::TryFrom<T> for Percentage<T> {
+    type Error = ::upcheck::Violation;
+    #[inline]
+    fn try_from(value: T) -> ::core::result::Result<Self, Self::Error> {
+        Self::try_new(value)
+    }
+}
+impl<T: PartialOrd<u8>> ::core::convert::AsRef<T> for Percentage<T> {
+    #[inline]
+    fn as_ref(&self) -> &T {
+        &self.0
+    }
+}
+impl<T: PartialOrd<u8>> ::core::ops::Deref for Percentage<T> {
+    type Target = T;
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}

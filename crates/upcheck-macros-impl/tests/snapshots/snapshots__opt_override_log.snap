@@ -1,0 +1,34 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&log_always)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+fn f(x: i32) -> i32 {
+    if !(x > 0) {
+        ::upcheck::__private::log_violation(
+            ::core::format_args!("Pre-condition of `f` violated: x > 0"),
+        );
+    }
+    if ::core::cfg!(debug_assertions) {
+        if !(x < 10) {
+            ::upcheck::__private::log_violation(
+                ::core::format_args!("Pre-condition of `f` violated: x < 10"),
+            );
+        }
+    }
+    #[cfg(test)]
+    {
+        if !(x < 20) {
+            ::upcheck::__private::log_violation(
+                ::core::format_args!("Pre-condition of `f` violated: x < 20"),
+            );
+        }
+    }
+    {
+        fn __upcheck_body(x: i32) -> i32 {
+            x
+        }
+        __upcheck_body(x)
+    }
+}

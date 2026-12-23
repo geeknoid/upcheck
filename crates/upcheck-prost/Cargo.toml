@@ -1,0 +1,21 @@
+[package]
+name = "upcheck-prost"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Generate upcheck::Invariant implementations and hoisted validated accessors from buf.validate protobuf descriptors"
+categories = ["development-tools::build-utils", "encoding"]
+keywords = ["contracts", "prost", "protobuf", "protovalidate", "upcheck"]
+
+[dependencies]
+prost = { workspace = true }
+
+[dev-dependencies]
+insta = { workspace = true }
+upcheck = { workspace = true }
+
+[lints]
+workspace = true

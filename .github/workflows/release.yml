@@ -1,0 +1,37 @@
+name: Release
+
+permissions:
+  contents: write
+
+on:
+  push:
+    tags:
+      - v[0-9]+.*
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v7.0.0
+      - uses: taiki-e/create-gh-release-action@v1.11.0
+        with:
+          changelog: CHANGELOG.md
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-crate:
+    runs-on: ubuntu-latest
+    needs: [create-release]
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.0
+      - uses: rust-lang/crates-io-auth-action@v1.0.5
+        id: auth
+      - run: |
+          cargo publish -p upcheck-macros-impl
+          cargo publish -p upcheck-macros
+          cargo publish -p upcheck
+          cargo publish -p upcheck-prost
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

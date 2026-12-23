@@ -1,0 +1,30 @@
+[package]
+name = "upcheck"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+description = "Design-by-contract macros that hoist checks into #[inline(always)] call-site stubs"
+categories = ["development-tools::debugging", "no-std"]
+keywords = ["contracts", "design-by-contract", "invariants", "preconditions", "postconditions"]
+
+[features]
+default = []
+disable_contracts = ["upcheck-macros/disable_contracts"]
+override_debug = ["upcheck-macros/override_debug"]
+override_log = ["dep:log", "upcheck-macros/override_log"]
+serde = ["dep:serde", "upcheck-macros/serde"]
+
+[dependencies]
+log = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+upcheck-macros = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

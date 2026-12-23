@@ -1,0 +1,25 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_multi_old)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+fn max_ab(a: i32, b: i32) -> i32 {
+    let __upcheck_old_0 = { a };
+    let __upcheck_old_1 = { b };
+    let ret = {
+        fn __upcheck_body(a: i32, b: i32) -> i32 {
+            if a > b { a } else { b }
+        }
+        __upcheck_body(a, b)
+    };
+    ::core::assert!(
+        ret >= __upcheck_old_0,
+        "Post-condition of `max_ab` violated: ret >= __upcheck_old_0"
+    );
+    ::core::assert!(
+        ret >= __upcheck_old_1,
+        "Post-condition of `max_ab` violated: ret >= __upcheck_old_1"
+    );
+    ret
+}

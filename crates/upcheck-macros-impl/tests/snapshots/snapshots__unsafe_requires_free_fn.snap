@@ -1,0 +1,22 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_free)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+pub fn get_item(slice: &[u64], idx: usize) -> u64 {
+    ::core::assert!(
+        idx < slice.len(), "Pre-condition of `get_item` violated: idx < slice . len ()"
+    );
+    {
+        #[inline(never)]
+        fn __upcheck_body(slice: &[u64], idx: usize) -> u64 {
+            #[allow(clippy::undocumented_unsafe_blocks)]
+            unsafe {
+                ::core::hint::assert_unchecked(idx < slice.len());
+            }
+            slice[idx]
+        }
+        __upcheck_body(slice, idx)
+    }
+}

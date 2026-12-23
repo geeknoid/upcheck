@@ -1,0 +1,126 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_named_serde)
+---
+pub struct OrderedRange<T>
+where
+    T: PartialOrd,
+{
+    start: T,
+    end: T,
+}
+impl<T> ::upcheck::Invariant for OrderedRange<T>
+where
+    T: PartialOrd,
+{
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    fn is_valid(&self) -> bool {
+        self.start <= self.end
+    }
+}
+impl<T> OrderedRange<T>
+where
+    T: PartialOrd,
+{
+    /// Attempts to construct a validated instance, returning a [`::upcheck::Violation`]
+    /// if the refinement invariant does not hold.
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    pub fn try_new(
+        start: T,
+        end: T,
+    ) -> ::core::result::Result<Self, ::upcheck::Violation> {
+        let candidate = Self { start, end };
+        if <Self as ::upcheck::Invariant>::is_valid(&candidate) {
+            ::core::result::Result::Ok(candidate)
+        } else {
+            ::core::result::Result::Err(
+                ::upcheck::Violation::new(
+                    "OrderedRange",
+                    "self . start <= self . end",
+                    ::core::option::Option::None,
+                ),
+            )
+        }
+    }
+    /// Constructs a validated instance, panicking at the call site if the refinement
+    /// invariant does not hold.
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    pub fn new(start: T, end: T) -> Self {
+        let candidate = Self { start, end };
+        ::core::assert!(
+            < Self as ::upcheck::Invariant > ::is_valid(& candidate),
+            "Invariant of `OrderedRange` violated: self . start <= self . end"
+        );
+        candidate
+    }
+    ///Returns a shared reference to the `start` field.
+    #[inline]
+    pub const fn start(&self) -> &T {
+        &self.start
+    }
+    ///Returns a shared reference to the `end` field.
+    #[inline]
+    pub const fn end(&self) -> &T {
+        &self.end
+    }
+}
+impl<T> ::upcheck::__private::serde::Serialize for OrderedRange<T>
+where
+    T: PartialOrd,
+    T: ::upcheck::__private::serde::Serialize,
+    T: ::upcheck::__private::serde::Serialize,
+{
+    fn serialize<__S>(
+        &self,
+        serializer: __S,
+    ) -> ::core::result::Result<__S::Ok, __S::Error>
+    where
+        __S: ::upcheck::__private::serde::Serializer,
+    {
+        let mut state = ::upcheck::__private::serde::Serializer::serialize_struct(
+            serializer,
+            "OrderedRange",
+            2usize,
+        )?;
+        ::upcheck::__private::serde::ser::SerializeStruct::serialize_field(
+            &mut state,
+            "start",
+            &self.start,
+        )?;
+        ::upcheck::__private::serde::ser::SerializeStruct::serialize_field(
+            &mut state,
+            "end",
+            &self.end,
+        )?;
+        ::upcheck::__private::serde::ser::SerializeStruct::end(state)
+    }
+}
+impl<'__upcheck_de, T> ::upcheck::__private::serde::Deserialize<'__upcheck_de>
+for OrderedRange<T>
+where
+    T: PartialOrd,
+    T: ::upcheck::__private::serde::Deserialize<'__upcheck_de>,
+    T: ::upcheck::__private::serde::Deserialize<'__upcheck_de>,
+{
+    fn deserialize<__D>(deserializer: __D) -> ::core::result::Result<Self, __D::Error>
+    where
+        __D: ::upcheck::__private::serde::Deserializer<'__upcheck_de>,
+    {
+        #[derive(::upcheck::__private::serde::Deserialize)]
+        #[serde(crate = "::upcheck::__private::serde")]
+        struct __UpcheckRaw<T> {
+            start: T,
+            end: T,
+        }
+        let raw = <__UpcheckRaw<
+            T,
+        > as ::upcheck::__private::serde::Deserialize<
+            '__upcheck_de,
+        >>::deserialize(deserializer)?;
+        Self::try_new(raw.start, raw.end)
+            .map_err(::upcheck::__private::serde::de::Error::custom)
+    }
+}

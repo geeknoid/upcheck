@@ -1,0 +1,15 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_drop)
+---
+impl Drop for Buf {
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    fn drop(&mut self) {
+        ::core::assert!(
+            self.len <= self.cap,
+            "Invariant (entry) of `drop` violated: self . len <= self . cap"
+        );
+        ::upcheck::__private::__call_body(|| { {} })
+    }
+}

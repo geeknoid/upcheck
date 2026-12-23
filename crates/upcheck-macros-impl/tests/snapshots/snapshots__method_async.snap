@@ -1,0 +1,10 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_async_method)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+async fn run(&self) -> i32 {
+    ::core::assert!(self.ready, "Pre-condition of `run` violated: self . ready");
+    ::upcheck::__private::__call_async(async { { 1 } }).await
+}

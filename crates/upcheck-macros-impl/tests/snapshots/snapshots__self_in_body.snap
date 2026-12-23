@@ -1,0 +1,14 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_self_in_body)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+fn make(x: i32) {
+    ::core::assert!(x > 0, "Pre-condition of `make` violated: x > 0");
+    ::upcheck::__private::__call_body(|| {
+        {
+            let _ = Self::default();
+        }
+    })
+}

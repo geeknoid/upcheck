@@ -1,0 +1,16 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_async)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+pub async fn async_free(x: i32) -> i32 {
+    let ret = {
+        async fn __upcheck_body(x: i32) -> i32 {
+            x
+        }
+        __upcheck_body(x).await
+    };
+    ::core::assert!(ret > 0, "Post-condition of `async_free` violated: ret > 0");
+    ret
+}

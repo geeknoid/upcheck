@@ -1,0 +1,74 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_msg)
+---
+pub struct Port(u16);
+impl ::upcheck::Invariant for Port {
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    fn is_valid(&self) -> bool {
+        self.0 > 0
+    }
+}
+impl Port {
+    /// Attempts to construct a validated instance, returning a [`::upcheck::Violation`]
+    /// if the refinement invariant does not hold.
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    pub fn try_new(value: u16) -> ::core::result::Result<Self, ::upcheck::Violation> {
+        let candidate = Self(value);
+        if <Self as ::upcheck::Invariant>::is_valid(&candidate) {
+            ::core::result::Result::Ok(candidate)
+        } else {
+            ::core::result::Result::Err(
+                ::upcheck::Violation::new(
+                    "Port",
+                    "self . 0 > 0",
+                    ::core::option::Option::Some("port must be non-zero"),
+                ),
+            )
+        }
+    }
+    /// Constructs a validated instance, panicking at the call site if the refinement
+    /// invariant does not hold.
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    pub fn new(value: u16) -> Self {
+        let candidate = Self(value);
+        ::core::assert!(
+            < Self as ::upcheck::Invariant > ::is_valid(& candidate),
+            "port must be non-zero"
+        );
+        candidate
+    }
+    /// Returns a shared reference to the inner value.
+    #[inline]
+    pub const fn get(&self) -> &u16 {
+        &self.0
+    }
+    /// Consumes the wrapper and returns the inner value.
+    #[inline]
+    pub fn into_inner(self) -> u16 {
+        self.0
+    }
+}
+impl ::core::convert::TryFrom<u16> for Port {
+    type Error = ::upcheck::Violation;
+    #[inline]
+    fn try_from(value: u16) -> ::core::result::Result<Self, Self::Error> {
+        Self::try_new(value)
+    }
+}
+impl ::core::convert::AsRef<u16> for Port {
+    #[inline]
+    fn as_ref(&self) -> &u16 {
+        &self.0
+    }
+}
+impl ::core::ops::Deref for Port {
+    type Target = u16;
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}

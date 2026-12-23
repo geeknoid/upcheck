@@ -1,0 +1,13 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_disabled)
+---
+pub trait Simple {
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    fn f(&self, x: i32) -> i32 {
+        self.__upcheck_trait_f(x)
+    }
+    #[doc(hidden)]
+    fn __upcheck_trait_f(&self, x: i32) -> i32;
+}

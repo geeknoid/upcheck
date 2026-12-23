@@ -1,0 +1,30 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+pub unsafe fn bump<'a, T: Copy, const N: usize>(
+    val: &'a mut i32,
+    x: i32,
+    _arr: [T; N],
+) -> i32 {
+    ::core::assert!(x > 0, "Pre-condition of `bump` violated: x > 0");
+    let __upcheck_old_0 = { *val };
+    let ret = {
+        unsafe fn __upcheck_body<'a, T: Copy, const N: usize>(
+            val: &'a mut i32,
+            x: i32,
+            _arr: [T; N],
+        ) -> i32 {
+            *val += 1;
+            x
+        }
+        unsafe { __upcheck_body::<T, N>(&mut *val, x, _arr) }
+    };
+    ::core::assert!(
+        * val == __upcheck_old_0 + 1,
+        "Post-condition of `bump` violated: * val == __upcheck_old_0 + 1"
+    );
+    ret
+}

@@ -1,0 +1,28 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+pub fn checked_div(a: u32, b: u32) -> u32 {
+    ::core::assert!(b != 0, "divisor must be non-zero");
+    #[cfg(test)]
+    {
+        ::core::assert!(a < 1000, "Pre-condition of `checked_div` violated: a < 1000");
+    }
+    let __upcheck_old_0 = { a };
+    let __upcheck_old_1 = { b };
+    let ret = {
+        #[inline(never)]
+        fn __upcheck_body(a: u32, b: u32) -> u32 {
+            a / b
+        }
+        __upcheck_body(a, b)
+    };
+    ::core::assert!(ret <= a, "Post-condition of `checked_div` violated: ret <= a");
+    ::core::debug_assert!(
+        ret == __upcheck_old_0 / __upcheck_old_1,
+        "Post-condition of `checked_div` violated: ret == __upcheck_old_0 / __upcheck_old_1"
+    );
+    ret
+}

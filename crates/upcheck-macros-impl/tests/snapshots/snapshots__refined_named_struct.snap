@@ -1,0 +1,60 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_named)
+---
+pub struct OrderedRange<T: PartialOrd> {
+    start: T,
+    end: T,
+}
+impl<T: PartialOrd> ::upcheck::Invariant for OrderedRange<T> {
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    fn is_valid(&self) -> bool {
+        self.start <= self.end
+    }
+}
+impl<T: PartialOrd> OrderedRange<T> {
+    /// Attempts to construct a validated instance, returning a [`::upcheck::Violation`]
+    /// if the refinement invariant does not hold.
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    pub fn try_new(
+        start: T,
+        end: T,
+    ) -> ::core::result::Result<Self, ::upcheck::Violation> {
+        let candidate = Self { start, end };
+        if <Self as ::upcheck::Invariant>::is_valid(&candidate) {
+            ::core::result::Result::Ok(candidate)
+        } else {
+            ::core::result::Result::Err(
+                ::upcheck::Violation::new(
+                    "OrderedRange",
+                    "self . start <= self . end",
+                    ::core::option::Option::Some("start must not exceed end"),
+                ),
+            )
+        }
+    }
+    /// Constructs a validated instance, panicking at the call site if the refinement
+    /// invariant does not hold.
+    #[inline(always)]
+    #[allow(clippy::inline_always)]
+    pub fn new(start: T, end: T) -> Self {
+        let candidate = Self { start, end };
+        ::core::assert!(
+            < Self as ::upcheck::Invariant > ::is_valid(& candidate),
+            "start must not exceed end"
+        );
+        candidate
+    }
+    ///Returns a shared reference to the `start` field.
+    #[inline]
+    pub const fn start(&self) -> &T {
+        &self.start
+    }
+    ///Returns a shared reference to the `end` field.
+    #[inline]
+    pub const fn end(&self) -> &T {
+        &self.end
+    }
+}

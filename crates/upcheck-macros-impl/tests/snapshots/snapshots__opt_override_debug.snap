@@ -1,0 +1,17 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&debug_override)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+fn f(x: i32) -> i32 {
+    ::core::debug_assert!(x > 0, "Pre-condition of `f` violated: x > 0");
+    let ret = {
+        fn __upcheck_body(x: i32) -> i32 {
+            x
+        }
+        __upcheck_body(x)
+    };
+    ::core::debug_assert!(ret > 0, "Post-condition of `f` violated: ret > 0");
+    ret
+}

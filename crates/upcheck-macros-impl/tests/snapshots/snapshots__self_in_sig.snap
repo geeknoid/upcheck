@@ -1,0 +1,10 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_self_in_sig)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+fn id(x: Self) -> Self {
+    ::core::assert!(true, "Pre-condition of `id` violated: true");
+    ::upcheck::__private::__call_body(|| -> Self { { x } })
+}

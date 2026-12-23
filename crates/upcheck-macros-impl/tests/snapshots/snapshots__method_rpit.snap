@@ -1,0 +1,10 @@
+---
+source: crates/upcheck-macros-impl/tests/snapshots.rs
+expression: render_expansion(&out_rpit)
+---
+#[inline(always)]
+#[allow(clippy::inline_always)]
+fn items(&self, n: usize) -> impl Iterator<Item = usize> {
+    ::core::assert!(n > 0, "Pre-condition of `items` violated: n > 0");
+    ::upcheck::__private::__call_body(|| { { 0..n } })
+}
