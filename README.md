@@ -1,5 +1,12 @@
 # upcheck
 
+[![crate.io](https://img.shields.io/crates/v/upcheck.svg)](https://crates.io/crates/upcheck)
+[![docs.rs](https://docs.rs/upcheck/badge.svg)](https://docs.rs/upcheck)
+[![CI](https://github.com/geeknoid/upcheck/workflows/main/badge.svg)](https://github.com/geeknoid/upcheck/actions)
+[![Coverage](https://codecov.io/gh/geeknoid/upcheck/graph/badge.svg)](https://codecov.io/gh/geeknoid/upcheck)
+[![Minimum Supported Rust Version 1.98](https://img.shields.io/badge/MSRV-1.98-blue.svg)]()
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+
 <!-- cargo-rdme start -->
 
 Design-by-contract attributes for Rust with call-site check elimination.
@@ -536,7 +543,7 @@ pub struct Port(u16);
 ### Wrapping Existing Types with `Validated<T>`
 
 Some types are not defined with `#[invariant]` on a struct, such as protobuf messages whose
-[`Invariant`](https://docs.rs/upcheck/latest/upcheck/invariant/trait.Invariant.html) implementation comes from `upcheck-prost`. Wrap those values in [`Validated<T>`](https://docs.rs/upcheck/latest/upcheck/validated/struct.Validated.html)
+[`Invariant`](https://docs.rs/upcheck/latest/upcheck/invariant/trait.Invariant.html) implementation comes from `upcheck_prost`. Wrap those values in [`Validated<T>`](https://docs.rs/upcheck/latest/upcheck/validated/struct.Validated.html)
 at your API boundary. `Validated::try_new(value)` calls `value.is_valid()` once and returns a
 read-only wrapper (`Deref<Target = T>`, with no `DerefMut`) that proves the value passed
 validation:
@@ -781,7 +788,7 @@ the top of the body instead of checking in both the wrapper and the body.
 
 <!-- cargo-rdme end -->
 
-## Protobuf and `protovalidate` Integration (`upcheck-prost`)
+## Protobuf and `protovalidate` Integration (`upcheck_prost`)
 
 [`protovalidate`](https://github.com/bufbuild/protovalidate) (`buf.validate`) is the standard
 Protocol Buffers extension for semantic validation rules in `.proto` files, such as numeric
@@ -799,7 +806,7 @@ message CreateWidgetRequest {
 }
 ```
 
-The companion [`upcheck-prost`](crates/upcheck-prost) crate reads the compiled
+The companion [`upcheck_prost`](crates/upcheck_prost) crate reads the compiled
 `FileDescriptorSet` from `prost-build` in `build.rs` and generates two items alongside your
 `prost` structs:
 
@@ -822,5 +829,5 @@ fn handle_request(raw: CreateWidgetRequest) -> Result<i32, upcheck::Violation> {
 }
 ```
 
-Read [`crates/upcheck-prost`](crates/upcheck-prost/src/lib.rs) for the full `build.rs` setup
+Read [`crates/upcheck_prost`](crates/upcheck_prost/src/lib.rs) for the full `build.rs` setup
 and the list of supported `buf.validate` rules.

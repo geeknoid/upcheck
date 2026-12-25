@@ -1,0 +1,113 @@
+---
+source: crates/upcheck_macros_impl/tests/snapshots.rs
+expression: render_expansion(&out_plain)
+---
+///
+/// # Contracts
+///
+/// This type maintains:
+///
+/// - `self . 0 <= 100`
+pub struct Percentage<T: PartialOrd<u8>>(T);
+#[allow(
+    single_use_lifetimes,
+    reason = "macro-generated impl forwards struct lifetimes verbatim"
+)]
+impl<T: PartialOrd<u8>> ::upcheck::Invariant for Percentage<T> {
+    #[inline(always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
+    fn is_valid(&self) -> bool {
+        self.0 <= 100
+    }
+}
+#[allow(
+    single_use_lifetimes,
+    reason = "macro-generated impl forwards struct lifetimes verbatim"
+)]
+impl<T: PartialOrd<u8>> Percentage<T> {
+    /// Attempts to construct a validated instance, returning a [`::upcheck::Violation`]
+    /// if the refinement invariant does not hold.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::upcheck::Violation`] if the refinement invariant evaluates to `false`.
+    #[inline(always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
+    pub fn try_new(value: T) -> ::core::result::Result<Self, ::upcheck::Violation> {
+        let candidate = Self(value);
+        if <Self as ::upcheck::Invariant>::is_valid(&candidate) {
+            ::core::result::Result::Ok(candidate)
+        } else {
+            ::core::result::Result::Err(
+                ::upcheck::Violation::from_static(const {
+                    &::upcheck::ViolationDetail::new(
+                        "Percentage",
+                        "self . 0 <= 100",
+                        ::core::option::Option::None,
+                    )
+                }),
+            )
+        }
+    }
+    /// Constructs a validated instance, panicking at the call site if the refinement
+    /// invariant does not hold.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the refinement invariant evaluates to `false`.
+    #[inline(always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
+    pub fn new(value: T) -> Self {
+        let candidate = Self(value);
+        ::core::assert!(
+            < Self as ::upcheck::Invariant > ::is_valid(& candidate),
+            "Invariant of `Percentage` violated: self . 0 <= 100"
+        );
+        candidate
+    }
+    /// Returns a shared reference to the inner value.
+    ///
+    /// Implemented as an associated function to avoid shadowing methods named `get` on
+    /// the inner type through [`::core::ops::Deref`].
+    #[inline]
+    pub const fn get(this: &Self) -> &T {
+        &this.0
+    }
+    /// Consumes the wrapper and returns the inner value.
+    ///
+    /// Implemented as an associated function to avoid shadowing methods named `into_inner`
+    /// on the inner type through [`::core::ops::Deref`].
+    #[inline]
+    pub fn into_inner(this: Self) -> T {
+        this.0
+    }
+}
+impl<T: PartialOrd<u8>> ::core::convert::TryFrom<T> for Percentage<T> {
+    type Error = ::upcheck::Violation;
+    #[inline]
+    fn try_from(value: T) -> ::core::result::Result<Self, Self::Error> {
+        Self::try_new(value)
+    }
+}
+impl<T: PartialOrd<u8>> ::core::convert::AsRef<T> for Percentage<T> {
+    #[inline]
+    fn as_ref(&self) -> &T {
+        &self.0
+    }
+}
+impl<T: PartialOrd<u8>> ::core::ops::Deref for Percentage<T> {
+    type Target = T;
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}

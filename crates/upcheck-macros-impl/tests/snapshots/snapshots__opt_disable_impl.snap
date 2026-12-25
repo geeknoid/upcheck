@@ -1,8 +1,0 @@
----
-source: crates/upcheck-macros-impl/tests/snapshots.rs
-expression: render_expansion(&disabled_impl)
----
-impl S {
-    const X: i32 = 1;
-    fn m(&self, a: i32) {}
-}

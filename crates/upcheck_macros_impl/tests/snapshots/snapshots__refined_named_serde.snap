@@ -1,0 +1,314 @@
+---
+source: crates/upcheck_macros_impl/tests/snapshots.rs
+expression: render_expansion(&out_named_serde)
+---
+///
+/// # Contracts
+///
+/// This type maintains:
+///
+/// - `self . start <= self . end`
+pub struct OrderedRange<T>
+where
+    T: PartialOrd,
+{
+    start: T,
+    end: T,
+}
+#[allow(
+    single_use_lifetimes,
+    reason = "macro-generated impl forwards struct lifetimes verbatim"
+)]
+impl<T> ::upcheck::Invariant for OrderedRange<T>
+where
+    T: PartialOrd,
+{
+    #[inline(always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
+    fn is_valid(&self) -> bool {
+        self.start <= self.end
+    }
+}
+#[allow(
+    single_use_lifetimes,
+    reason = "macro-generated impl forwards struct lifetimes verbatim"
+)]
+impl<T> OrderedRange<T>
+where
+    T: PartialOrd,
+{
+    /// Attempts to construct a validated instance, returning a [`::upcheck::Violation`]
+    /// if the refinement invariant does not hold.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::upcheck::Violation`] if the refinement invariant evaluates to `false`.
+    #[inline(always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
+    pub fn try_new(
+        start: T,
+        end: T,
+    ) -> ::core::result::Result<Self, ::upcheck::Violation> {
+        let candidate = Self { start, end };
+        if <Self as ::upcheck::Invariant>::is_valid(&candidate) {
+            ::core::result::Result::Ok(candidate)
+        } else {
+            ::core::result::Result::Err(
+                ::upcheck::Violation::from_static(const {
+                    &::upcheck::ViolationDetail::new(
+                        "OrderedRange",
+                        "self . start <= self . end",
+                        ::core::option::Option::None,
+                    )
+                }),
+            )
+        }
+    }
+    /// Constructs a validated instance, panicking at the call site if the refinement
+    /// invariant does not hold.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the refinement invariant evaluates to `false`.
+    #[inline(always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists invariant check into the call site for optimizer elimination"
+    )]
+    pub fn new(start: T, end: T) -> Self {
+        let candidate = Self { start, end };
+        ::core::assert!(
+            < Self as ::upcheck::Invariant > ::is_valid(& candidate),
+            "Invariant of `OrderedRange` violated: self . start <= self . end"
+        );
+        candidate
+    }
+    ///Returns a shared reference to the `start` field.
+    #[inline]
+    pub const fn start(&self) -> &T {
+        &self.start
+    }
+    ///Returns a shared reference to the `end` field.
+    #[inline]
+    pub const fn end(&self) -> &T {
+        &self.end
+    }
+}
+#[allow(
+    single_use_lifetimes,
+    reason = "macro-generated impl forwards struct lifetimes verbatim"
+)]
+impl<T> ::upcheck::__private::serde::Serialize for OrderedRange<T>
+where
+    T: PartialOrd,
+    T: ::upcheck::__private::serde::Serialize,
+    T: ::upcheck::__private::serde::Serialize,
+{
+    fn serialize<__S>(
+        &self,
+        serializer: __S,
+    ) -> ::core::result::Result<__S::Ok, __S::Error>
+    where
+        __S: ::upcheck::__private::serde::Serializer,
+    {
+        let mut state = ::upcheck::__private::serde::Serializer::serialize_struct(
+            serializer,
+            "OrderedRange",
+            2usize,
+        )?;
+        ::upcheck::__private::serde::ser::SerializeStruct::serialize_field(
+            &mut state,
+            "start",
+            &self.start,
+        )?;
+        ::upcheck::__private::serde::ser::SerializeStruct::serialize_field(
+            &mut state,
+            "end",
+            &self.end,
+        )?;
+        ::upcheck::__private::serde::ser::SerializeStruct::end(state)
+    }
+}
+impl<'__upcheck_de, T> ::upcheck::__private::serde::Deserialize<'__upcheck_de>
+for OrderedRange<T>
+where
+    T: PartialOrd,
+    T: ::upcheck::__private::serde::Deserialize<'__upcheck_de>,
+    T: ::upcheck::__private::serde::Deserialize<'__upcheck_de>,
+{
+    fn deserialize<__D>(deserializer: __D) -> ::core::result::Result<Self, __D::Error>
+    where
+        __D: ::upcheck::__private::serde::Deserializer<'__upcheck_de>,
+    {
+        const FIELDS: &[&str] = &["start", "end"];
+        enum __UpcheckField {
+            __Field0,
+            __Field1,
+            __Ignore,
+        }
+        struct __UpcheckFieldVisitor;
+        impl<'__de> ::upcheck::__private::serde::de::Visitor<'__de>
+        for __UpcheckFieldVisitor {
+            type Value = __UpcheckField;
+            fn expecting(
+                &self,
+                formatter: &mut ::core::fmt::Formatter<'_>,
+            ) -> ::core::fmt::Result {
+                formatter.write_str("field identifier")
+            }
+            fn visit_str<__E>(
+                self,
+                value: &str,
+            ) -> ::core::result::Result<__UpcheckField, __E>
+            where
+                __E: ::upcheck::__private::serde::de::Error,
+            {
+                match value {
+                    "start" => ::core::result::Result::Ok(__UpcheckField::__Field0),
+                    "end" => ::core::result::Result::Ok(__UpcheckField::__Field1),
+                    _ => ::core::result::Result::Ok(__UpcheckField::__Ignore),
+                }
+            }
+        }
+        impl<'__de> ::upcheck::__private::serde::Deserialize<'__de> for __UpcheckField {
+            fn deserialize<__FD>(
+                deserializer: __FD,
+            ) -> ::core::result::Result<Self, __FD::Error>
+            where
+                __FD: ::upcheck::__private::serde::Deserializer<'__de>,
+            {
+                ::upcheck::__private::serde::Deserializer::deserialize_identifier(
+                    deserializer,
+                    __UpcheckFieldVisitor,
+                )
+            }
+        }
+        struct __UpcheckVisitor<T>(
+            ::core::marker::PhantomData<fn() -> OrderedRange<T>>,
+        )
+        where
+            T: PartialOrd;
+        impl<'__upcheck_de, T> ::upcheck::__private::serde::de::Visitor<'__upcheck_de>
+        for __UpcheckVisitor<T>
+        where
+            T: PartialOrd,
+            T: ::upcheck::__private::serde::Deserialize<'__upcheck_de>,
+            T: ::upcheck::__private::serde::Deserialize<'__upcheck_de>,
+        {
+            type Value = OrderedRange<T>;
+            fn expecting(
+                &self,
+                formatter: &mut ::core::fmt::Formatter<'_>,
+            ) -> ::core::fmt::Result {
+                formatter.write_str("struct OrderedRange")
+            }
+            fn visit_seq<__A>(
+                self,
+                mut seq: __A,
+            ) -> ::core::result::Result<Self::Value, __A::Error>
+            where
+                __A: ::upcheck::__private::serde::de::SeqAccess<'__upcheck_de>,
+            {
+                let __upcheck_f_0: T = match ::upcheck::__private::serde::de::SeqAccess::next_element(
+                    &mut seq,
+                )? {
+                    ::core::option::Option::Some(v) => v,
+                    ::core::option::Option::None => {
+                        return ::core::result::Result::Err(
+                            ::upcheck::__private::serde::de::Error::invalid_length(
+                                0usize,
+                                &self,
+                            ),
+                        );
+                    }
+                };
+                let __upcheck_f_1: T = match ::upcheck::__private::serde::de::SeqAccess::next_element(
+                    &mut seq,
+                )? {
+                    ::core::option::Option::Some(v) => v,
+                    ::core::option::Option::None => {
+                        return ::core::result::Result::Err(
+                            ::upcheck::__private::serde::de::Error::invalid_length(
+                                1usize,
+                                &self,
+                            ),
+                        );
+                    }
+                };
+                Self::Value::try_new(__upcheck_f_0, __upcheck_f_1)
+                    .map_err(::upcheck::__private::serde::de::Error::custom)
+            }
+            fn visit_map<__A>(
+                self,
+                mut map: __A,
+            ) -> ::core::result::Result<Self::Value, __A::Error>
+            where
+                __A: ::upcheck::__private::serde::de::MapAccess<'__upcheck_de>,
+            {
+                let mut __upcheck_f_0: ::core::option::Option<T> = ::core::option::Option::None;
+                let mut __upcheck_f_1: ::core::option::Option<T> = ::core::option::Option::None;
+                while let ::core::option::Option::Some(key) = ::upcheck::__private::serde::de::MapAccess::next_key::<
+                    __UpcheckField,
+                >(&mut map)? {
+                    match key {
+                        __UpcheckField::__Field0 => {
+                            if __upcheck_f_0.is_some() {
+                                return ::core::result::Result::Err(
+                                    ::upcheck::__private::serde::de::Error::duplicate_field(
+                                        "start",
+                                    ),
+                                );
+                            }
+                            __upcheck_f_0 = ::core::option::Option::Some(
+                                ::upcheck::__private::serde::de::MapAccess::next_value(
+                                    &mut map,
+                                )?,
+                            );
+                        }
+                        __UpcheckField::__Field1 => {
+                            if __upcheck_f_1.is_some() {
+                                return ::core::result::Result::Err(
+                                    ::upcheck::__private::serde::de::Error::duplicate_field(
+                                        "end",
+                                    ),
+                                );
+                            }
+                            __upcheck_f_1 = ::core::option::Option::Some(
+                                ::upcheck::__private::serde::de::MapAccess::next_value(
+                                    &mut map,
+                                )?,
+                            );
+                        }
+                        __UpcheckField::__Ignore => {
+                            let _ = ::upcheck::__private::serde::de::MapAccess::next_value::<
+                                ::upcheck::__private::serde::de::IgnoredAny,
+                            >(&mut map)?;
+                        }
+                    }
+                }
+                let __upcheck_f_0 = __upcheck_f_0
+                    .ok_or_else(|| ::upcheck::__private::serde::de::Error::missing_field(
+                        "start",
+                    ))?;
+                let __upcheck_f_1 = __upcheck_f_1
+                    .ok_or_else(|| ::upcheck::__private::serde::de::Error::missing_field(
+                        "end",
+                    ))?;
+                Self::Value::try_new(__upcheck_f_0, __upcheck_f_1)
+                    .map_err(::upcheck::__private::serde::de::Error::custom)
+            }
+        }
+        ::upcheck::__private::serde::Deserializer::deserialize_struct(
+            deserializer,
+            "OrderedRange",
+            FIELDS,
+            __UpcheckVisitor(::core::marker::PhantomData),
+        )
+    }
+}

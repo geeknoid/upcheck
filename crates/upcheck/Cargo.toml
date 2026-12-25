@@ -20,12 +20,12 @@ keywords = [
 [features]
 default = []
 override_log = ["dep:log"]
-serde = ["dep:serde", "upcheck-macros/serde"]
+serde = ["dep:serde", "upcheck_macros/serde"]
 
 [dependencies]
 log = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
-upcheck-macros = { workspace = true }
+upcheck_macros = { workspace = true }
 
 [dev-dependencies]
 serde_json = { workspace = true }

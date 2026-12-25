@@ -3,7 +3,7 @@
 /// A type with a checkable domain invariant.
 ///
 /// Implement this trait directly, with [`#[invariant(...)]`](macro@crate::invariant) on a struct,
-/// or with generated protobuf bindings from `upcheck-prost`. Wrap values in
+/// or with generated protobuf bindings from `upcheck_prost`. Wrap values in
 /// [`Validated<T>`](crate::Validated) to prove at the type level that the invariant passed at a
 /// boundary.
 pub trait Invariant {

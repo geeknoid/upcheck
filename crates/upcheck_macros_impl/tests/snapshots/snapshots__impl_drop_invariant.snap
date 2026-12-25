@@ -1,0 +1,24 @@
+---
+source: crates/upcheck_macros_impl/tests/snapshots.rs
+expression: render_expansion(&out_drop)
+---
+impl Drop for Buf {
+    ///
+    /// # Contracts
+    ///
+    /// This function maintains:
+    ///
+    /// - `self . len <= self . cap`
+    #[inline(always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists contract check into the call site for optimizer elimination"
+    )]
+    fn drop(&mut self) {
+        ::core::assert!(
+            self.len <= self.cap,
+            "Invariant (entry) of `drop` violated: self . len <= self . cap"
+        );
+        ::upcheck::__private::__call_body(|| { {} })
+    }
+}

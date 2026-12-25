@@ -1,0 +1,19 @@
+---
+source: crates/upcheck_macros_impl/tests/snapshots.rs
+expression: render_expansion(&out_async_method)
+---
+///
+/// # Contracts
+///
+/// This function requires:
+///
+/// - `self . ready`
+#[inline(always)]
+#[allow(
+    clippy::inline_always,
+    reason = "hoists contract check into the call site for optimizer elimination"
+)]
+async fn run(&self) -> i32 {
+    ::core::assert!(self.ready, "Precondition of `run` violated: self . ready");
+    (async { { 1 } }).await
+}
