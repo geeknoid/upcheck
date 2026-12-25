@@ -1,5 +1,12 @@
 # upcheck
 
+[![crate.io](https://img.shields.io/crates/v/upcheck.svg)](https://crates.io/crates/upcheck)
+[![docs.rs](https://docs.rs/upcheck/badge.svg)](https://docs.rs/upcheck)
+[![CI](https://github.com/geeknoid/upcheck/workflows/main/badge.svg)](https://github.com/geeknoid/upcheck/actions)
+[![Coverage](https://codecov.io/gh/geeknoid/upcheck/graph/badge.svg)](https://codecov.io/gh/geeknoid/upcheck)
+[![Minimum Supported Rust Version 1.98](https://img.shields.io/badge/MSRV-1.98-blue.svg)]()
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+
 <!-- cargo-rdme start -->
 
 Design-by-contract attributes for Rust with call-site check elimination.
