@@ -43,7 +43,7 @@ pub fn checked_div(a: u32, b: u32) -> u32 {
 }
 ```
 
-The `requires` attribute adds the precondition to `checked_div`'s docs and hoists the check
+The [`requires`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.requires.html) attribute adds the precondition to `checked_div`'s docs and hoists the check
 into the caller. When the compiler proves that the divisor is non-zero at the call site, it
 removes the check completely.
 
@@ -80,7 +80,7 @@ assert!(Port::new(0).is_none());
 ### When to Prefer Newtypes
 
 Prefer a newtype (a standard type such as `core::num::NonZeroU16`, a hand-written newtype, or
-a `#[invariant]` struct) over `#[requires]` whenever a rule belongs to the
+a [`#[invariant]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.invariant.html) struct) over `#[requires]` whenever a rule belongs to the
 data itself:
 
 - **Compile-time enforcement**: The type checker rejects an unvalidated `u16` where a `Port`
@@ -98,8 +98,8 @@ data itself:
 
 ### When to Use Contracts
 
-Use `#[requires]`, `#[ensures]`, and
-`#[invariant]` when a rule cannot be expressed by a single value's type
+Use [`#[requires]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.requires.html), [`#[ensures]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.ensures.html), and
+[`#[invariant]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.invariant.html) when a rule cannot be expressed by a single value's type
 alone:
 
 - **Relationships between separate arguments**: Rules such as `idx < slice.len()`,
@@ -112,8 +112,8 @@ alone:
   as `self.is_connected()` or `self.value <= self.max`.
 
 - **Trait contracts and Kani verification**: Rules shared across trait implementations with
-  `#[contract_trait]`, or formal verification specs with
-  `#[verify_requires]`, `#[verify_ensures]`, and `#[modifies]`.
+  [`#[contract_trait]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.contract_trait.html), or formal verification specs with
+  `#[verify_requires]`, `#[verify_ensures]`, and [`#[modifies]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.modifies.html).
 
 ## How `upcheck` Improves Perf
 
@@ -194,8 +194,8 @@ Contracts make a codebase easier for coding agents to read, edit, and test safel
 
 ### Preconditions and Postconditions
 
-Use `requires` to indicate required conditions on the incoming arguments to a function,
-and use `ensures` to describe guarantees that the function makes upon return. Both
+Use [`requires`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.requires.html) to indicate required conditions on the incoming arguments to a function,
+and use [`ensures`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.ensures.html) to describe guarantees that the function makes upon return. Both
 attributes support an additional message argument to provide specialized error text at runtime.
 
 ```rust
@@ -210,7 +210,7 @@ pub fn checked_div(a: u32, b: u32) -> u32 {
 assert_eq!(checked_div(10, 2), 5);
 ```
 
-In an `ensures` expression, the symbol `ret` is used to indicate the return value of the function. So in the
+In an [`ensures`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.ensures.html) expression, the symbol `ret` is used to indicate the return value of the function. So in the
 above example, the attribute indicates that the function always returns a value <= to the value of the `a` argument.
 
 ### Logical Operators and Range Quantifiers
@@ -290,7 +290,7 @@ c.bump();
 
 ### Trait Contracts with `#[contract_trait]`
 
-Apply `#[contract_trait]` to a trait definition and to each `impl`
+Apply [`#[contract_trait]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.contract_trait.html) to a trait definition and to each `impl`
 block for that trait. The macro checks the trait contracts in an `#[inline(always)]` wrapper
 before and after each implementation runs.
 
@@ -359,7 +359,7 @@ run expensive checks only in debug or test builds.
 
 ### In-Body Preconditions with `callee_check`
 
-By default, `#[requires]` hoists its `assert!` into an `#[inline(always)]`
+By default, [`#[requires]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.requires.html) hoists its `assert!` into an `#[inline(always)]`
 wrapper while leaving the function body out of line (`fn __upcheck_body` or `__call_body`).
 For small functions and methods (which the compiler inlines back into the wrapper) and for
 domain preconditions (such as `start <= end`), hoisting eliminates checks at proven call sites
@@ -407,7 +407,7 @@ contract stays in the wrapper and the `callee_check` runs at the top of the out-
 ## Validated Newtypes with `#[invariant]`
 
 Some rules belong on a type instead of on every function that accepts the value. Applying
-`#[invariant(...)]` directly to a struct turns it into a validated type that
+[`#[invariant(...)]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.invariant.html) directly to a struct turns it into a validated type that
 callers cannot construct in an invalid state.
 
 ### Single-Field Newtypes
@@ -536,7 +536,7 @@ pub struct Port(u16);
 ### Wrapping Existing Types with `Validated<T>`
 
 Some types are not defined with `#[invariant]` on a struct, such as protobuf messages whose
-`Invariant` implementation comes from `upcheck-prost`. Wrap those values in `Validated<T>`
+[`Invariant`](https://docs.rs/upcheck/latest/upcheck/invariant/trait.Invariant.html) implementation comes from `upcheck-prost`. Wrap those values in [`Validated<T>`](https://docs.rs/upcheck/latest/upcheck/validated/struct.Validated.html)
 at your API boundary. `Validated::try_new(value)` calls `value.is_valid()` once and returns a
 read-only wrapper (`Deref<Target = T>`, with no `DerefMut`) that proves the value passed
 validation:
@@ -632,7 +632,7 @@ prevents a transitive dependency from silently disabling your crate's contracts.
 Enable optional Cargo features in `Cargo.toml`:
 
 - `serde`: Implements `serde::Serialize` and validating `serde::Deserialize` for
-  `Validated<T>` and opt-in `#[invariant(serde, ...)]` structs.
+  [`Validated<T>`](https://docs.rs/upcheck/latest/upcheck/validated/struct.Validated.html) and opt-in [`#[invariant(serde, ...)]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.invariant.html) structs.
   Deserialization cannot bypass invariants.
 - `override_log`: Enables the `log`-backed runtime helper required by
   `--cfg upcheck_override_log`.
@@ -725,14 +725,14 @@ RUSTFLAGS="--cfg upcheck_kani" cargo kani -Z function-contracts
 ### Verification-Only Contracts and Framing
 
 When a specification is too expensive to run in production, or applies only to formal proofs,
-use `#[verify_requires]`, `#[verify_ensures]`,
-and `#[verify_invariant]`. In normal builds these attributes emit no
+use [`#[verify_requires]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.verify_requires.html), [`#[verify_ensures]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.verify_ensures.html),
+and [`#[verify_invariant]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.verify_invariant.html). In normal builds these attributes emit no
 runtime checks and leave the function unwrapped, appending only the `# Contracts` rustdoc
 section. Under `--cfg upcheck_kani`, Kani checks them like always-on contracts.
 
 For functions that take `&mut` parameters, Kani's native function contracts require a framing
 clause listing every memory location that the function can write. Add
-`#[modifies(...)]` (as on `increment` above) to emit `#[::kani::modifies(...)]`
+[`#[modifies(...)]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.modifies.html) (as on `increment` above) to emit `#[::kani::modifies(...)]`
 under `--cfg upcheck_kani`. In normal builds `#[modifies]` is a no-op. If a `&mut` function
 omits `#[modifies]`, `upcheck` emits inline `::kani::assume` and `::kani::assert` statements
 so standard `#[kani::proof]` harnesses still check the function.
@@ -740,14 +740,14 @@ so standard `#[kani::proof]` harnesses still check the function.
 ### What `upcheck` Emits Under `--cfg upcheck_kani`
 
 - **Native function contracts**: Functions without `&mut` parameters, and `&mut` functions
-  annotated with `#[modifies(...)]`, emit `#[::kani::requires]`,
+  annotated with [`#[modifies(...)]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.modifies.html), emit `#[::kani::requires]`,
   `#[::kani::ensures]`, and `#[::kani::modifies]` directly on the function. This enables
   `#[kani::proof_for_contract]` and `#[kani::stub_verified]`.
 - **Inline verification for other `&mut` functions**: `&mut` functions without `#[modifies]`
   emit `::kani::assume(...)` on entry and `::kani::assert(...)` on exit so standard
   `#[kani::proof]` harnesses still check them.
 - **Quantifiers**: `forall!` and `exists!` lower to `::kani::forall!` and `::kani::exists!`.
-- **Validated structs**: `#[invariant]` structs also generate
+- **Validated structs**: [`#[invariant]`](https://docs.rs/upcheck_macros/latest/upcheck_macros/attr.invariant.html) structs also generate
   `impl ::kani::Invariant` and `impl ::kani::Arbitrary`, so `kani::any::<Port>()` produces only
   valid instances.
 

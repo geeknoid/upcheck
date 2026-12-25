@@ -363,7 +363,7 @@ fn with_extra_where(generics: &Generics, extra: &[TokenStream]) -> TokenStream {
     let mut predicates: Vec<TokenStream> = generics
         .where_clause
         .as_ref()
-        .map_or_default(|wc| wc.predicates.iter().map(ToTokens::to_token_stream).collect());
+        .map_or_else(Vec::new, |wc| wc.predicates.iter().map(ToTokens::to_token_stream).collect());
     predicates.extend(extra.iter().cloned());
     quote!(where #(#predicates),*)
 }
