@@ -27,30 +27,30 @@ files:
     killer: 1
   - id: dafe7f4366e2
     killer: 1
-- path: crates/upcheck-macros-impl/src/expand.rs
+- path: crates/upcheck_macros_impl/src/expand.rs
   killers:
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: all_mode_entry_points
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: error_diagnostics
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: expand_options_disable_debug_and_log
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: free_fn_generics_mut_ref_unsafe_async_trailing_comma
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: impl_block_invariants_and_drop
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: method_and_special_body_shapes
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: requires_and_ensures_free_fn
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: unsafe_requires_free_fn_method_and_overrides
   mutants:
@@ -508,15 +508,15 @@ files:
     killer: 0
   - id: fe98f5dd15ce
     killer: 2
-- path: crates/upcheck-macros-impl/src/lib.rs
+- path: crates/upcheck_macros_impl/src/lib.rs
   killers:
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: contract_trait_def_and_impl
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: expand_options_disable_debug_and_log
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: refined_struct_with_and_without_message
   mutants:
@@ -526,33 +526,33 @@ files:
     killer: 1
   - id: eae07b3dbbf7
     killer: 2
-- path: crates/upcheck-macros-impl/src/parse.rs
+- path: crates/upcheck_macros_impl/src/parse.rs
   killers:
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: all_mode_entry_points
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: contract_trait_def_and_impl
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: error_diagnostics
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: free_fn_generics_mut_ref_unsafe_async_trailing_comma
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: impl_block_invariants_and_drop
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: method_and_special_body_shapes
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: refined_struct_with_and_without_message
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: requires_and_ensures_free_fn
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: unsafe_requires_free_fn_method_and_overrides
   mutants:
@@ -692,12 +692,12 @@ files:
     killer: 2
   - id: ff23d2dcc164
     killer: 1
-- path: crates/upcheck-macros-impl/src/refined.rs
+- path: crates/upcheck_macros_impl/src/refined.rs
   killers:
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: error_diagnostics
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: refined_struct_with_and_without_message
   mutants:
@@ -793,12 +793,12 @@ files:
     killer: 1
   - id: ffc1fb452d42
     killer: 1
-- path: crates/upcheck-macros-impl/src/trait_contract.rs
+- path: crates/upcheck_macros_impl/src/trait_contract.rs
   killers:
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: contract_trait_def_and_impl
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: error_diagnostics
   mutants:
@@ -948,12 +948,12 @@ files:
     killer: 0
   - id: fdfd0c03b485
     killer: 1
-- path: crates/upcheck-prost/src/codegen.rs
+- path: crates/upcheck_prost/src/codegen.rs
   killers:
-  - package: upcheck-prost
+  - package: upcheck_prost
     target: test:codegen
     test: can_disable_validated_accessors
-  - package: upcheck-prost
+  - package: upcheck_prost
     target: test:codegen
     test: roundtrips_descriptor_and_generates_invariants_and_accessors
   mutants:
@@ -1783,15 +1783,15 @@ files:
     killer: 1
   - id: ff8e9fd1c4d4
     killer: 1
-- path: crates/upcheck-prost/src/lib.rs
+- path: crates/upcheck_prost/src/lib.rs
   killers:
-  - package: upcheck-prost
+  - package: upcheck_prost
     target: test:codegen
     test: can_disable_validated_accessors
-  - package: upcheck-prost
+  - package: upcheck_prost
     target: test:codegen
     test: roundtrips_descriptor_and_generates_invariants_and_accessors
-  - package: upcheck-prost
+  - package: upcheck_prost
     target: test:codegen
     test: writes_generated_files_to_disk_and_handles_errors
   mutants:
@@ -1854,51 +1854,51 @@ generalized:
   - package: upcheck
     target: test:serde
     test: validated_serde_roundtrips_and_rejects_invalid
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: all_mode_entry_points
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: contract_trait_def_and_impl
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: error_diagnostics
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: expand_options_disable_debug_and_log
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: free_fn_generics_mut_ref_unsafe_async_trailing_comma
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: impl_block_invariants_and_drop
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: method_and_special_body_shapes
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: refined_struct_with_and_without_message
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: requires_and_ensures_free_fn
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
     test: unsafe_requires_free_fn_method_and_overrides
-  - package: upcheck-prost
+  - package: upcheck_prost
     target: test:codegen
     test: can_disable_validated_accessors
-  - package: upcheck-prost
+  - package: upcheck_prost
     target: test:codegen
     test: roundtrips_descriptor_and_generates_invariants_and_accessors
-  - package: upcheck-prost
+  - package: upcheck_prost
     target: test:codegen
     test: writes_generated_files_to_disk_and_handles_errors
   binaryIdentities:
   - package: upcheck
     target: test:serde
-  - package: upcheck-macros-impl
+  - package: upcheck_macros_impl
     target: test:snapshots
-  - package: upcheck-prost
+  - package: upcheck_prost
     target: test:codegen
   items:
   - file: crates/upcheck/src/lib.rs
@@ -1931,7 +1931,7 @@ generalized:
       measuredMs: 1575
       samples: 10
       order: 2
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: build_body_call
     candidates:
     - candidate: 10
@@ -1948,7 +1948,7 @@ generalized:
       measuredMs: 7128
       samples: 41
       order: 112
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: build_nested_fn_call
     candidates:
     - candidate: 10
@@ -1965,7 +1965,7 @@ generalized:
       measuredMs: 528
       samples: 2
       order: 236
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: build_turbofish
     candidates:
     - candidate: 6
@@ -1975,7 +1975,7 @@ generalized:
       measuredMs: 2328
       samples: 14
       order: 196
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: classify_constructor_return
     candidates:
     - candidate: 7
@@ -1985,7 +1985,7 @@ generalized:
       measuredMs: 10304
       samples: 65
       order: 76
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: classify_receiver
     candidates:
     - candidate: 7
@@ -1995,7 +1995,7 @@ generalized:
       measuredMs: 5636
       samples: 28
       order: 260
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: collect_nested_fn_args
     candidates:
     - candidate: 2
@@ -2026,7 +2026,7 @@ generalized:
       measuredMs: 826
       samples: 4
       order: 161
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: contains_impl_trait
     candidates:
     - candidate: 8
@@ -2036,7 +2036,7 @@ generalized:
       measuredMs: 2586
       samples: 14
       order: 184
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: contains_impl_trait::<ImplTraitFinder as VisitMut>::visit_type_impl_trait_mut
     candidates:
     - candidate: 8
@@ -2046,7 +2046,7 @@ generalized:
       measuredMs: 2323
       samples: 8
       order: 191
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: contains_self_type
     candidates:
     - candidate: 7
@@ -2070,7 +2070,7 @@ generalized:
       measuredMs: 999
       samples: 6
       order: 275
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: contains_self_type::<SelfFinder as VisitMut>::visit_ident_mut
     candidates:
     - candidate: 7
@@ -2087,7 +2087,7 @@ generalized:
       measuredMs: 1728
       samples: 8
       order: 226
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: emit_check
     candidates:
     - candidate: 10
@@ -2104,7 +2104,7 @@ generalized:
       measuredMs: 1140
       samples: 5
       order: 211
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: emit_constructor_exit_invariant
     candidates:
     - candidate: 7
@@ -2121,7 +2121,7 @@ generalized:
       measuredMs: 164
       samples: 1
       order: 503
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: emit_invariant_checks
     candidates:
     - candidate: 7
@@ -2138,7 +2138,7 @@ generalized:
       measuredMs: 129
       samples: 1
       order: 506
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: expand_contract
     candidates:
     - candidate: 5
@@ -2148,7 +2148,7 @@ generalized:
       measuredMs: 452
       samples: 2
       order: 264
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: expand_contract_inner
     candidates:
     - candidate: 5
@@ -2172,7 +2172,7 @@ generalized:
       measuredMs: 171
       samples: 1
       order: 498
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: expand_function
     candidates:
     - candidate: 2
@@ -2217,7 +2217,7 @@ generalized:
       measuredMs: 791
       samples: 4
       order: 44
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: expand_impl_invariants
     candidates:
     - candidate: 5
@@ -2241,7 +2241,7 @@ generalized:
       measuredMs: 3768
       samples: 23
       order: 132
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: extract_inline_attr
     candidates:
     - candidate: 10
@@ -2258,7 +2258,7 @@ generalized:
       measuredMs: 1123
       samples: 9
       order: 119
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     item: prepend_body_assumes
     candidates:
     - candidate: 11
@@ -2268,7 +2268,7 @@ generalized:
       measuredMs: 1172
       samples: 7
       order: 262
-  - file: crates/upcheck-macros-impl/src/lib.rs
+  - file: crates/upcheck_macros_impl/src/lib.rs
     item: expand_contract_trait_with_options
     candidates:
     - candidate: 3
@@ -2278,7 +2278,7 @@ generalized:
       measuredMs: 363
       samples: 2
       order: 6
-  - file: crates/upcheck-macros-impl/src/lib.rs
+  - file: crates/upcheck_macros_impl/src/lib.rs
     item: expand_contract_with_options
     candidates:
     - candidate: 5
@@ -2288,7 +2288,7 @@ generalized:
       measuredMs: 374
       samples: 2
       order: 2
-  - file: crates/upcheck-macros-impl/src/lib.rs
+  - file: crates/upcheck_macros_impl/src/lib.rs
     item: refined_with_serde
     candidates:
     - candidate: 9
@@ -2298,7 +2298,7 @@ generalized:
       measuredMs: 475
       samples: 2
       order: 4
-  - file: crates/upcheck-macros-impl/src/parse.rs
+  - file: crates/upcheck_macros_impl/src/parse.rs
     item: <ContractArgs as Parse>::parse
     candidates:
     - candidate: 4
@@ -2322,7 +2322,7 @@ generalized:
       measuredMs: 1464
       samples: 8
       order: 79
-  - file: crates/upcheck-macros-impl/src/parse.rs
+  - file: crates/upcheck_macros_impl/src/parse.rs
     item: <OldExtractor as VisitMut>::visit_expr_mut
     candidates:
     - candidate: 3
@@ -2346,7 +2346,7 @@ generalized:
       measuredMs: 1446
       samples: 10
       order: 45
-  - file: crates/upcheck-macros-impl/src/parse.rs
+  - file: crates/upcheck_macros_impl/src/parse.rs
     item: classify_attr_path
     candidates:
     - candidate: 2
@@ -2370,7 +2370,7 @@ generalized:
       measuredMs: 1225
       samples: 7
       order: 15
-  - file: crates/upcheck-macros-impl/src/parse.rs
+  - file: crates/upcheck_macros_impl/src/parse.rs
     item: expr_display
     candidates:
     - candidate: 2
@@ -2380,7 +2380,7 @@ generalized:
       measuredMs: 840
       samples: 5
       order: 91
-  - file: crates/upcheck-macros-impl/src/parse.rs
+  - file: crates/upcheck_macros_impl/src/parse.rs
     item: extract_contract_attrs
     candidates:
     - candidate: 2
@@ -2397,7 +2397,7 @@ generalized:
       measuredMs: 165
       samples: 1
       order: 161
-  - file: crates/upcheck-macros-impl/src/parse.rs
+  - file: crates/upcheck_macros_impl/src/parse.rs
     item: extract_old_captures
     candidates:
     - candidate: 3
@@ -2421,7 +2421,7 @@ generalized:
       measuredMs: 69
       samples: 1
       order: 165
-  - file: crates/upcheck-macros-impl/src/parse.rs
+  - file: crates/upcheck_macros_impl/src/parse.rs
     item: replace_self_ident
     candidates:
     - candidate: 7
@@ -2431,7 +2431,7 @@ generalized:
       measuredMs: 601
       samples: 2
       order: 87
-  - file: crates/upcheck-macros-impl/src/parse.rs
+  - file: crates/upcheck_macros_impl/src/parse.rs
     item: replace_self_ident::<SelfReplacer<'_> as VisitMut>::visit_ident_mut
     candidates:
     - candidate: 7
@@ -2441,7 +2441,7 @@ generalized:
       measuredMs: 3610
       samples: 23
       order: 55
-  - file: crates/upcheck-macros-impl/src/refined.rs
+  - file: crates/upcheck_macros_impl/src/refined.rs
     item: <RefinedAttr as Parse>::parse
     candidates:
     - candidate: 9
@@ -2458,7 +2458,7 @@ generalized:
       measuredMs: 1246
       samples: 14
       order: 61
-  - file: crates/upcheck-macros-impl/src/refined.rs
+  - file: crates/upcheck_macros_impl/src/refined.rs
     item: classify_refined_struct
     candidates:
     - candidate: 9
@@ -2475,7 +2475,7 @@ generalized:
       measuredMs: 989
       samples: 8
       order: 38
-  - file: crates/upcheck-macros-impl/src/refined.rs
+  - file: crates/upcheck_macros_impl/src/refined.rs
     item: de_generics
     candidates:
     - candidate: 9
@@ -2485,7 +2485,7 @@ generalized:
       measuredMs: 1873
       samples: 11
       order: 33
-  - file: crates/upcheck-macros-impl/src/refined.rs
+  - file: crates/upcheck_macros_impl/src/refined.rs
     item: expand_refined
     candidates:
     - candidate: 9
@@ -2495,7 +2495,7 @@ generalized:
       measuredMs: 1398
       samples: 5
       order: 45
-  - file: crates/upcheck-macros-impl/src/refined.rs
+  - file: crates/upcheck_macros_impl/src/refined.rs
     item: expand_refined_inner
     candidates:
     - candidate: 9
@@ -2512,7 +2512,7 @@ generalized:
       measuredMs: 1114
       samples: 8
       order: 7
-  - file: crates/upcheck-macros-impl/src/refined.rs
+  - file: crates/upcheck_macros_impl/src/refined.rs
     item: with_extra_where
     candidates:
     - candidate: 9
@@ -2522,7 +2522,7 @@ generalized:
       measuredMs: 295
       samples: 2
       order: 48
-  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+  - file: crates/upcheck_macros_impl/src/trait_contract.rs
     item: build_trait_forward_call
     candidates:
     - candidate: 3
@@ -2532,7 +2532,7 @@ generalized:
       measuredMs: 8233
       samples: 50
       order: 25
-  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+  - file: crates/upcheck_macros_impl/src/trait_contract.rs
     item: collect_trait_checks
     candidates:
     - candidate: 3
@@ -2549,7 +2549,7 @@ generalized:
       measuredMs: 151
       samples: 1
       order: 154
-  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+  - file: crates/upcheck_macros_impl/src/trait_contract.rs
     item: expand_contract_trait
     candidates:
     - candidate: 3
@@ -2559,7 +2559,7 @@ generalized:
       measuredMs: 433
       samples: 2
       order: 80
-  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+  - file: crates/upcheck_macros_impl/src/trait_contract.rs
     item: expand_contract_trait_inner
     candidates:
     - candidate: 3
@@ -2576,7 +2576,7 @@ generalized:
       measuredMs: 1999
       samples: 14
       order: 65
-  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+  - file: crates/upcheck_macros_impl/src/trait_contract.rs
     item: expand_trait_def
     candidates:
     - candidate: 3
@@ -2593,7 +2593,7 @@ generalized:
       measuredMs: 104
       samples: 1
       order: 156
-  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+  - file: crates/upcheck_macros_impl/src/trait_contract.rs
     item: expand_trait_impl
     candidates:
     - candidate: 4
@@ -2610,7 +2610,7 @@ generalized:
       measuredMs: 1609
       samples: 10
       order: 67
-  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+  - file: crates/upcheck_macros_impl/src/trait_contract.rs
     item: expand_trait_method
     candidates:
     - candidate: 3
@@ -2627,7 +2627,7 @@ generalized:
       measuredMs: 411
       samples: 5
       order: 151
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: build_field_checks
     candidates:
     - candidate: 13
@@ -2637,7 +2637,7 @@ generalized:
       measuredMs: 18689
       samples: 130
       order: 8
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: build_validated_accessor
     candidates:
     - candidate: 13
@@ -2647,7 +2647,7 @@ generalized:
       measuredMs: 23687
       samples: 167
       order: 2
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: collect_bool_checks
     candidates:
     - candidate: 13
@@ -2657,7 +2657,7 @@ generalized:
       measuredMs: 528
       samples: 3
       order: 706
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: collect_bytes_checks
     candidates:
     - candidate: 13
@@ -2667,7 +2667,7 @@ generalized:
       measuredMs: 7089
       samples: 41
       order: 691
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: collect_double_checks
     candidates:
     - candidate: 13
@@ -2677,7 +2677,7 @@ generalized:
       measuredMs: 8270
       samples: 41
       order: 695
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: collect_float_checks
     candidates:
     - candidate: 13
@@ -2687,7 +2687,7 @@ generalized:
       measuredMs: 7744
       samples: 41
       order: 689
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: collect_int_checks
     candidates:
     - candidate: 13
@@ -2697,7 +2697,7 @@ generalized:
       measuredMs: 9429
       samples: 62
       order: 150
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: collect_map_checks
     candidates:
     - candidate: 13
@@ -2707,7 +2707,7 @@ generalized:
       measuredMs: 10119
       samples: 68
       order: 117
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: collect_repeated_checks
     candidates:
     - candidate: 14
@@ -2724,7 +2724,7 @@ generalized:
       measuredMs: 5800
       samples: 35
       order: 710
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: collect_string_checks
     candidates:
     - candidate: 13
@@ -2734,7 +2734,7 @@ generalized:
       measuredMs: 10805
       samples: 77
       order: 6
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: collect_value_checks
     candidates:
     - candidate: 13
@@ -2744,7 +2744,7 @@ generalized:
       measuredMs: 8920
       samples: 62
       order: 152
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: emit_message
     candidates:
     - candidate: 12
@@ -2761,7 +2761,7 @@ generalized:
       measuredMs: 30511
       samples: 210
       order: 11
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: generate_packages
     candidates:
     - candidate: 12
@@ -2778,7 +2778,7 @@ generalized:
       measuredMs: 3204
       samples: 21
       order: 222
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: is_prost_optional
     candidates:
     - candidate: 13
@@ -2788,7 +2788,7 @@ generalized:
       measuredMs: 11519
       samples: 71
       order: 115
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: to_pascal_case
     candidates:
     - candidate: 12
@@ -2805,7 +2805,7 @@ generalized:
       measuredMs: 7110
       samples: 52
       order: 220
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: to_rust_ident
     candidates:
     - candidate: 13
@@ -2815,7 +2815,7 @@ generalized:
       measuredMs: 1943
       samples: 14
       order: 211
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     item: to_snake_case
     candidates:
     - candidate: 13
@@ -2825,7 +2825,7 @@ generalized:
       measuredMs: 7765
       samples: 56
       order: 146
-  - file: crates/upcheck-prost/src/lib.rs
+  - file: crates/upcheck_prost/src/lib.rs
     item: <Config as Default>::default
     candidates:
     - candidate: 13
@@ -2835,7 +2835,7 @@ generalized:
       measuredMs: 318
       samples: 3
       order: 59
-  - file: crates/upcheck-prost/src/lib.rs
+  - file: crates/upcheck_prost/src/lib.rs
     item: <Error as Display>::fmt
     candidates:
     - candidate: 14
@@ -2845,7 +2845,7 @@ generalized:
       measuredMs: 469
       samples: 2
       order: 24
-  - file: crates/upcheck-prost/src/lib.rs
+  - file: crates/upcheck_prost/src/lib.rs
     item: <Error as core::error::Error>::source
     candidates:
     - candidate: 14
@@ -2855,7 +2855,7 @@ generalized:
       measuredMs: 1054
       samples: 8
       order: 4
-  - file: crates/upcheck-prost/src/lib.rs
+  - file: crates/upcheck_prost/src/lib.rs
     item: Config::generate_from_descriptor_bytes
     candidates:
     - candidate: 13
@@ -2872,7 +2872,7 @@ generalized:
       measuredMs: 290
       samples: 2
       order: 28
-  - file: crates/upcheck-prost/src/lib.rs
+  - file: crates/upcheck_prost/src/lib.rs
     item: Config::generate_from_descriptor_file
     candidates:
     - candidate: 14
@@ -2882,7 +2882,7 @@ generalized:
       measuredMs: 2775
       samples: 29
       order: 2
-  - file: crates/upcheck-prost/src/lib.rs
+  - file: crates/upcheck_prost/src/lib.rs
     item: Config::generate_from_descriptor_set
     candidates:
     - candidate: 12
@@ -2892,7 +2892,7 @@ generalized:
       measuredMs: 592
       samples: 5
       order: 21
-  - file: crates/upcheck-prost/src/lib.rs
+  - file: crates/upcheck_prost/src/lib.rs
     item: Config::new
     candidates:
     - candidate: 13
@@ -2909,7 +2909,7 @@ generalized:
       measuredMs: 860
       samples: 8
       order: 32
-  - file: crates/upcheck-prost/src/lib.rs
+  - file: crates/upcheck_prost/src/lib.rs
     item: Config::upcheck_path
     candidates:
     - candidate: 13
@@ -2929,7 +2929,7 @@ generalized:
       measuredMs: 65
       samples: 1
       order: 2
-  - file: crates/upcheck-macros-impl/src/expand.rs
+  - file: crates/upcheck_macros_impl/src/expand.rs
     candidates:
     - candidate: 1
       seeds: 1
@@ -2938,7 +2938,7 @@ generalized:
       measuredMs: 0
       samples: 0
       order: 2
-  - file: crates/upcheck-macros-impl/src/lib.rs
+  - file: crates/upcheck_macros_impl/src/lib.rs
     candidates:
     - candidate: 1
       seeds: 1
@@ -2947,7 +2947,7 @@ generalized:
       measuredMs: 0
       samples: 0
       order: 2
-  - file: crates/upcheck-macros-impl/src/parse.rs
+  - file: crates/upcheck_macros_impl/src/parse.rs
     candidates:
     - candidate: 1
       seeds: 1
@@ -2956,7 +2956,7 @@ generalized:
       measuredMs: 0
       samples: 0
       order: 2
-  - file: crates/upcheck-macros-impl/src/refined.rs
+  - file: crates/upcheck_macros_impl/src/refined.rs
     candidates:
     - candidate: 1
       seeds: 1
@@ -2965,7 +2965,7 @@ generalized:
       measuredMs: 0
       samples: 0
       order: 2
-  - file: crates/upcheck-macros-impl/src/trait_contract.rs
+  - file: crates/upcheck_macros_impl/src/trait_contract.rs
     candidates:
     - candidate: 1
       seeds: 1
@@ -2974,7 +2974,7 @@ generalized:
       measuredMs: 0
       samples: 0
       order: 2
-  - file: crates/upcheck-prost/src/codegen.rs
+  - file: crates/upcheck_prost/src/codegen.rs
     candidates:
     - candidate: 2
       seeds: 1
@@ -2983,7 +2983,7 @@ generalized:
       measuredMs: 0
       samples: 0
       order: 2
-  - file: crates/upcheck-prost/src/lib.rs
+  - file: crates/upcheck_prost/src/lib.rs
     candidates:
     - candidate: 2
       seeds: 1

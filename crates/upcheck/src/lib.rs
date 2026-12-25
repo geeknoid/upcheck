@@ -547,7 +547,7 @@
 //! ## Wrapping Existing Types with `Validated<T>`
 //!
 //! Some types are not defined with `#[invariant]` on a struct, such as protobuf messages whose
-//! [`Invariant`] implementation comes from `upcheck-prost`. Wrap those values in [`Validated<T>`]
+//! [`Invariant`] implementation comes from `upcheck_prost`. Wrap those values in [`Validated<T>`]
 //! at your API boundary. `Validated::try_new(value)` calls `value.is_valid()` once and returns a
 //! read-only wrapper (`Deref<Target = T>`, with no `DerefMut`) that proves the value passed
 //! validation:
@@ -810,7 +810,7 @@ pub use upcheck_macros::{
 pub use validated::Validated;
 pub use violation::{Violation, ViolationDetail};
 
-/// Internal helpers used by `upcheck-macros` generated code. Not part of the public API.
+/// Internal helpers used by `upcheck_macros` generated code. Not part of the public API.
 #[doc(hidden)]
 pub mod __private {
     #[cfg(feature = "override_log")]

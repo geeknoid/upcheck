@@ -2,9 +2,9 @@
 resolver = "3"
 members = [
     "crates/upcheck",
-    "crates/upcheck-macros",
-    "crates/upcheck-macros-impl",
-    "crates/upcheck-prost",
+    "crates/upcheck_macros",
+    "crates/upcheck_macros_impl",
+    "crates/upcheck_prost",
 ]
 
 [workspace.package]
@@ -26,8 +26,8 @@ quote = { version = "1.0.47", default-features = false, features = ["proc-macro"
 serde = { version = "1.0.230", default-features = false }
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
 syn = { version = "3.0.10", default-features = false, features = ["clone-impls", "full", "parsing", "printing", "visit", "visit-mut"] }
-upcheck-macros = { version = "=0.1.0", path = "crates/upcheck-macros", default-features = false }
-upcheck-macros-impl = { version = "=0.1.0", path = "crates/upcheck-macros-impl", default-features = false }
+upcheck_macros = { version = "=0.1.0", path = "crates/upcheck_macros", default-features = false }
+upcheck_macros_impl = { version = "=0.1.0", path = "crates/upcheck_macros_impl", default-features = false }
 
 [workspace.lints.rust]
 ambiguous_negative_literals = "warn"

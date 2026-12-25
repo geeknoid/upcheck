@@ -1,0 +1,23 @@
+---
+source: crates/upcheck_macros_impl/tests/snapshots.rs
+expression: render_expansion(&out_self_in_body)
+---
+///
+/// # Contracts
+///
+/// This function requires:
+///
+/// - `x > 0`
+#[inline(always)]
+#[allow(
+    clippy::inline_always,
+    reason = "hoists contract check into the call site for optimizer elimination"
+)]
+fn make(x: i32) {
+    ::core::assert!(x > 0, "Precondition of `make` violated: x > 0");
+    ::upcheck::__private::__call_body(|| {
+        {
+            let _ = Self::default();
+        }
+    })
+}

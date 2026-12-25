@@ -1,0 +1,19 @@
+---
+source: crates/upcheck_macros_impl/tests/snapshots.rs
+expression: render_expansion(&out_const_method)
+---
+///
+/// # Contracts
+///
+/// This function requires:
+///
+/// - `self . n > 0`
+#[inline(always)]
+#[allow(
+    clippy::inline_always,
+    reason = "hoists contract check into the call site for optimizer elimination"
+)]
+const fn get(&self) -> usize {
+    ::core::assert!(self.n > 0, "Precondition of `get` violated: self . n > 0");
+    '__upcheck_body: { self.n }
+}

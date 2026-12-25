@@ -1,0 +1,19 @@
+---
+source: crates/upcheck_macros_impl/tests/snapshots.rs
+expression: render_expansion(&out_rpit)
+---
+///
+/// # Contracts
+///
+/// This function requires:
+///
+/// - `n > 0`
+#[inline(always)]
+#[allow(
+    clippy::inline_always,
+    reason = "hoists contract check into the call site for optimizer elimination"
+)]
+fn items(&self, n: usize) -> impl Iterator<Item = usize> {
+    ::core::assert!(n > 0, "Precondition of `items` violated: n > 0");
+    ::upcheck::__private::__call_body(|| { { 0..n } })
+}

@@ -1,0 +1,69 @@
+---
+source: crates/upcheck_macros_impl/tests/snapshots.rs
+expression: render_expansion(&inv_override)
+---
+impl S {
+    ///
+    /// # Contracts
+    ///
+    /// This function maintains:
+    ///
+    /// - `self . ok`
+    #[inline(always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists contract check into the call site for optimizer elimination"
+    )]
+    fn new() -> Self {
+        let ret = ::upcheck::__private::__call_body(|| -> Self { { Self } });
+        {
+            let __upcheck_ret = &ret;
+            #[cfg(debug_assertions)]
+            {
+                if !(__upcheck_ret.ok) {
+                    ::upcheck::__private::log_violation(
+                        ::core::format_args!(
+                            "Invariant (exit) of `new` violated: self . ok"
+                        ),
+                    );
+                }
+            }
+        }
+        ret
+    }
+    ///
+    /// # Contracts
+    ///
+    /// This function maintains:
+    ///
+    /// - `self . ok`
+    #[inline(always)]
+    #[allow(
+        clippy::inline_always,
+        reason = "hoists contract check into the call site for optimizer elimination"
+    )]
+    fn bump(&mut self) {
+        #[cfg(debug_assertions)]
+        {
+            if !(self.ok) {
+                ::upcheck::__private::log_violation(
+                    ::core::format_args!(
+                        "Invariant (entry) of `bump` violated: self . ok"
+                    ),
+                );
+            }
+        }
+        let ret = ::upcheck::__private::__call_body(|| { {} });
+        #[cfg(debug_assertions)]
+        {
+            if !(self.ok) {
+                ::upcheck::__private::log_violation(
+                    ::core::format_args!(
+                        "Invariant (exit) of `bump` violated: self . ok"
+                    ),
+                );
+            }
+        }
+        ret
+    }
+}

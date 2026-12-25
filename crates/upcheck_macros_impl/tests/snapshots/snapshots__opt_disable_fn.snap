@@ -1,0 +1,7 @@
+---
+source: crates/upcheck_macros_impl/tests/snapshots.rs
+expression: render_expansion(&disabled)
+---
+fn f(x: i32) -> i32 {
+    x
+}
