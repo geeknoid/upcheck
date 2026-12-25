@@ -198,7 +198,7 @@ jobs:
         run: git diff origin/main...HEAD >diff.txt
       - name: Mutate Diff
         timeout-minutes: 45
-        run: cargo gamma run --workspace --features upcheck/serde --in-diff diff.txt --color=never
+        run: cargo gamma run --workspace --features upcheck/serde --in-diff diff.txt --min-score 100 --color=never
 
   coverage:
     runs-on: ${{ matrix.os }}

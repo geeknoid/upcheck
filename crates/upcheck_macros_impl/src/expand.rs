@@ -3,12 +3,12 @@
 
 use proc_macro2::{Span, TokenStream};
 use quote::{ToTokens, quote};
-use syn::parse::{Parse, ParseStream, Parser};
+use syn::parse::{Parse, ParseStream};
 use syn::visit::{self, Visit};
 use syn::visit_mut::{self, VisitMut};
 use syn::{
-    Attribute, Block, Expr, FnArg, GenericArgument, GenericParam, Generics, Ident, ImplItem, ImplItemFn, Item, ItemImpl, Meta, Pat,
-    PathArguments, ReturnType, Safety, Signature, Token, Type, TypeImplTrait, Visibility,
+    Attribute, Block, Expr, FnArg, GenericArgument, GenericParam, Generics, Ident, ImplItem, ImplItemFn, Item, ItemImpl, ItemStruct, Meta,
+    Pat, PathArguments, ReturnType, Safety, Signature, Token, Type, TypeImplTrait,
 };
 
 use crate::ExpandOptions;
@@ -52,20 +52,6 @@ impl Parse for InvariantTarget {
     }
 }
 
-fn is_struct_item(item: &TokenStream) -> bool {
-    Parser::parse2(
-        |input: ParseStream<'_>| {
-            let _ = input.call(Attribute::parse_outer);
-            let _ = input.parse::<Visibility>();
-            let is_struct = input.peek(Token![struct]);
-            let _: TokenStream = input.parse()?;
-            Ok(is_struct)
-        },
-        item.clone(),
-    )
-    .unwrap_or(false)
-}
-
 fn expand_contract_inner(
     kind: ContractKind,
     mode: ContractMode,
@@ -73,14 +59,16 @@ fn expand_contract_inner(
     item: TokenStream,
     options: ExpandOptions,
 ) -> syn::Result<TokenStream> {
-    if kind == ContractKind::Invariant && is_struct_item(&item) {
+    if kind == ContractKind::Invariant
+        && let Ok(item_struct) = syn::parse2::<ItemStruct>(item.clone())
+    {
         if mode != ContractMode::Always {
             return Err(syn::Error::new(
                 Span::call_site(),
                 "`#[debug_invariant]`, `#[test_invariant]`, and `#[verify_invariant]` cannot be applied to a `struct`; use `#[invariant(...)]`",
             ));
         }
-        return expand_struct_invariant(attr, item, options.serde, options.kani);
+        return expand_struct_invariant(attr, item_struct, options.serde, options.kani);
     }
 
     let args: ContractArgs = syn::parse2(attr)?;

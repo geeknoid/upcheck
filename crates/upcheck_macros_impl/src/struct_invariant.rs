@@ -55,7 +55,7 @@ fn classify_struct(item_struct: &ItemStruct) -> syn::Result<StructShape> {
 /// on a single-field tuple struct or a non-empty named struct.
 pub(crate) fn expand_struct_invariant(
     attr: TokenStream,
-    item: TokenStream,
+    mut item_struct: ItemStruct,
     serde_enabled: bool,
     emit_kani: bool,
 ) -> syn::Result<TokenStream> {
@@ -69,7 +69,6 @@ pub(crate) fn expand_struct_invariant(
     let args = parsed.args;
     reject_callee_check(&args)?;
     let emit_serde = parsed.with_serde;
-    let mut item_struct: ItemStruct = syn::parse2(item)?;
     let shape = classify_struct(&item_struct)?;
 
     let cond = &args.cond;
