@@ -600,15 +600,34 @@ fn callee_check_rejects_unsupported_targets() {
     assert!(
         ensures(tokenize("callee_check, ret > 0"), tokenize("fn f() -> i32 { 1 }"))
             .to_string()
-            .contains("compile_error")
+            .contains(
+                "`callee_check` is only supported on runtime precondition attributes (`requires`, `debug_requires`, `test_requires`)"
+            )
     );
     assert!(
         invariant(tokenize("callee_check, self.ok()"), tokenize("fn f(&self) {}"))
             .to_string()
-            .contains("compile_error")
+            .contains(
+                "`callee_check` is only supported on runtime precondition attributes (`requires`, `debug_requires`, `test_requires`)"
+            )
     );
     assert!(
         verify_requires(tokenize("callee_check, x > 0"), tokenize("fn f(x: i32) {}"))
+            .to_string()
+            .contains(
+                "`callee_check` is only supported on runtime precondition attributes (`requires`, `debug_requires`, `test_requires`)"
+            )
+    );
+    assert!(
+        requires(
+            tokenize("x > 0"),
+            tokenize("#[ensures(callee_check, ret > 0)] fn f(x: i32) -> i32 { x }"),
+        )
+        .to_string()
+        .contains("`callee_check` is only supported on runtime precondition attributes (`requires`, `debug_requires`, `test_requires`)")
+    );
+    assert!(
+        requires(tokenize("self.0 > 0"), tokenize("struct Port(u16);"))
             .to_string()
             .contains("compile_error")
     );
@@ -618,7 +637,7 @@ fn callee_check_rejects_unsupported_targets() {
             tokenize("pub trait T { #[requires(callee_check, x > 0)] fn f(&self, x: i32); }"),
         )
         .to_string()
-        .contains("compile_error")
+        .contains("`callee_check` is not supported on `#[contract_trait]` methods")
     );
     assert!(
         expand_contract_trait_with_options(
@@ -630,7 +649,7 @@ fn callee_check_rejects_unsupported_targets() {
             },
         )
         .to_string()
-        .contains("compile_error")
+        .contains("`callee_check` is not supported on `#[contract_trait]` methods")
     );
     assert!(
         expand_contract_trait_with_options(
@@ -642,8 +661,24 @@ fn callee_check_rejects_unsupported_targets() {
             },
         )
         .to_string()
-        .contains("compile_error")
+        .contains("`callee_check` is not supported on `#[contract_trait]` methods")
     );
+
+    // callee_check combined with old(...) runs before old(...) capture in the wrapper.
+    let callee_with_old = render_expansion(&requires(
+        tokenize("callee_check, idx < slice.len()"),
+        tokenize(
+            r#"
+            #[ensures(slice[idx] == old(slice[idx]) + 1)]
+            fn inc_slot(slice: &mut [u64], idx: usize) {
+                slice[idx] += 1;
+            }
+            "#,
+        ),
+    ));
+    let pre_pos = callee_with_old.find("Precondition of `inc_slot`").expect("precondition present");
+    let old_pos = callee_with_old.find("let __upcheck_old_0").expect("old capture present");
+    assert!(pre_pos < old_pos, "precondition must precede old capture:\n{callee_with_old}");
 }
 
 #[test]
@@ -1426,7 +1461,7 @@ fn targeted_macro_edge_cases_and_kani_lowering() {
     assert!(trait_kani.contains("::kani::assume(delta > 0);"), "got:\n{trait_kani}");
     assert!(trait_kani.contains("::kani::assume(self.ok());"), "got:\n{trait_kani}");
     assert!(trait_kani.contains("let __upcheck_old_0 = { self.val() };"), "got:\n{trait_kani}");
-    assert!(trait_kani.contains("::kani::assert"), "got:\n{trait_kani}");
+    assert!(trait_kani.contains("::kani::assert(self.ok()"), "got:\n{trait_kani}");
     assert!(!trait_kani.contains("::core::assert!"), "got:\n{trait_kani}");
 
     let trait_mod_rt = render_expansion(&contract_trait(
